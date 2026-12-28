@@ -1,135 +1,124 @@
 # Portal CEPL
 
-Site da Comunidade Evangélica Palavra de Libertação. Desenhado primeiro para o
-celular e preparado para um futuro app em React Native.
+Site, app e back da Comunidade Evangélica Palavra de Libertação, num repositório
+só.
 
-Feito com Next.js 16, React 19, Tailwind CSS 4 e TypeScript.
+| Pasta                              | O que é                                                 | Feito com              | Onde é publicado  |
+| ---------------------------------- | ------------------------------------------------------- | ---------------------- | ----------------- |
+| [`web/`](web/README.md)            | Site                                                    | Next.js 16             | Vercel            |
+| [`mobile/`](mobile/README.md)      | App                                                     | React Native, com Expo | Lojas, no futuro  |
+| [`back/`](back/)                   | Back                                                    | NestJS 12              | Railway           |
+| [`packages/core/`](packages/core/) | Dados da igreja, regras e cores que o site e o app usam | TypeScript             | Junto com os dois |
+
+O site já tem todas as páginas. O app e o back são só o ponto de partida: uma
+tela e uma rota.
+
+Para mudar textos, agenda, fotos e contatos, veja o
+[README do site](web/README.md#onde-mudar-o-conteúdo).
 
 ## Como rodar
 
-Precisa do [Node.js](https://nodejs.org) 24 (ou 22.12 em diante, na versão 22).
+Precisa do [Node.js](https://nodejs.org) 24. Com o nvm, `nvm install` pega a
+versão certa.
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
+npm install          # na raiz, vale para todos os projetos
+
+npm run dev:web      # site em http://localhost:3000
+npm run dev:back     # back em http://localhost:3001/health
+npm run dev:mobile   # app: tecle w para abrir no navegador
 ```
 
-| Comando         | O que faz                                                     |
-| --------------- | ------------------------------------------------------------- |
-| `npm run lint`  | Procura erros e imports proibidos                             |
-| `npm test`      | Roda os testes das regras em `core/`                          |
-| `npm run build` | Gera a versão de produção. Precisa de internet para as fontes |
-| `npm start`     | Abre a versão gerada pelo `build`                             |
+Com o Node abaixo da 24.15, o `npm install` mostra avisos `EBADENGINE`. Pode
+ignorar.
 
-## Páginas
+### Com Docker
 
-| Endereço    | O que mostra                                                         |
-| ----------- | -------------------------------------------------------------------- |
-| `/`         | Abertura, Palavra do Dia, agenda, Instagram, notícias, oração e mapa |
-| `/agenda`   | Cultos da semana e eventos especiais                                 |
-| `/ao-vivo`  | Próximas transmissões e canal do YouTube                             |
-| `/palavra`  | Passagem de hoje e dos 7 dias anteriores                             |
-| `/noticias` | Notícias do mundo gospel                                             |
-| `/oracao`   | Pedido de oração, enviado pelo WhatsApp ou e-mail de quem pede       |
-| `/sobre`    | Quem somos                                                           |
-| `/contato`  | Telefones, e-mail, mensagem e endereço                               |
-| `/mais`     | Atalhos da aba "Mais", no celular                                    |
+| Comando                 | O que sobe                                                   |
+| ----------------------- | ------------------------------------------------------------ |
+| `npm run docker`        | Site (3000) e back (3001), recarregando ao salvar            |
+| `npm run docker:mobile` | O mesmo, mais o app no navegador (http://localhost:8081)     |
+| `npm run docker:prod`   | Site e back em versão de produção, como vão ficar publicados |
 
-Por enquanto, o aviso "Ao vivo" não acende sozinho e as notícias só aparecem em
-desenvolvimento. As duas integrações estão em [Próximas fases](#próximas-fases).
+Para encerrar, use `Ctrl+C`. As imagens são refeitas sozinhas quando é preciso.
 
-## Onde mudar o conteúdo
-
-Tudo fica em [`core/content/`](core/content/). Não é preciso mexer nas telas.
-
-| O quê                                                                     | Arquivo            |
-| ------------------------------------------------------------------------- | ------------------ |
-| Nome, endereço, telefones, e-mail, redes sociais e textos de "Quem somos" | `church.ts`        |
-| Cultos da semana e eventos com data                                       | `agenda.ts`        |
-| Fotos e vídeos da abertura                                                | `hero.ts`          |
-| Passagens da Palavra do Dia                                               | `daily-words.json` |
-
-- Eventos que já passaram somem sozinhos.
-- Rede social sem perfil (`null`) fica escondida no site.
-- Passagens novas precisam ser copiadas da Bíblia Livre, por causa da licença.
-
-## Fotos e vídeos da abertura
-
-Guarde os originais em `media/hero/`, que fica fora do git, e coloque as versões
-prontas em `public/hero/`. Depois cadastre cada uma em `core/content/hero.ts`.
-
-- Use mídia em pé, sem texto escrito na imagem. No celular, o nome da igreja
-  cobre a metade de baixo: escolha cenas com o assunto na metade de cima.
-- De 4 a 6 itens é o ideal.
-- Só publique imagens de quem autorizou, principalmente crianças.
-
-Fotos podem ir como estão. Vídeos precisam ser curtos, leves e sem som. Com o
-[ffmpeg](https://ffmpeg.org) instalado (`sudo apt install ffmpeg`):
+### Antes de enviar uma mudança
 
 ```bash
-mkdir -p public/hero
-
-# Vídeo: 12 segundos, 720 px de largura, sem áudio
-ffmpeg -i media/hero/louvor.mp4 -t 12 -an -vf "scale=720:-2,fps=30" \
-  -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -movflags +faststart \
-  public/hero/louvor.mp4
-
-# Capa: o primeiro quadro do vídeo pronto
-ffmpeg -i public/hero/louvor.mp4 -frames:v 1 -q:v 3 public/hero/louvor.jpg
+npm run lint
+npm run typecheck
+npm test
+npm run build
 ```
 
-Tente ficar abaixo de 3 MB por vídeo. Se passar, aumente o `-crf` para 30.
+Na raiz, esses comandos passam por todos os projetos. Para um só, acrescente
+`-w web`, `-w mobile`, `-w back` ou `-w @cepl/core`. Pacotes também se instalam
+assim: `npm install <pacote> -w back`. A exceção é o app, explicada no
+[README dele](mobile/README.md).
 
-## Variáveis de ambiente
+## Ambientes
 
-Nenhuma é obrigatória para desenvolver. Para usar, crie um arquivo `.env.local`,
-que fica fora do git.
+|      | Na máquina                     | Dev                       | Produção               |
+| ---- | ------------------------------ | ------------------------- | ---------------------- |
+| Site | `npm run dev:web` ou Docker    | Vercel, branch `develop`  | Vercel, branch `main`  |
+| Back | `npm run dev:back` ou Docker   | Railway, branch `develop` | Railway, branch `main` |
+| App  | `npm run dev:mobile` ou Docker | Celular, com o Expo Go    | Lojas, no futuro       |
 
-| Variável                               | Para quê                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                 | Endereço público do site, usado nos links compartilhados. Na Vercel sai sozinho |
-| `LIVE_MOCK=1`                          | Simula um culto ao vivo                                                         |
-| `MOCK_NOW="2026-12-31T23:30:00-03:00"` | Simula uma data, para conferir agenda e Palavra do Dia                          |
+O Railway publica o back com o mesmo [`back/Dockerfile`](back/Dockerfile) dos
+testes locais. O do site serve só na máquina, porque a Vercel publica direto do
+código. E app de loja não roda em contêiner: no Docker, ele abre no navegador.
 
-`LIVE_MOCK` e `MOCK_NOW` também funcionam em produção: não as defina no site
-publicado. `NEXT_PUBLIC_SITE_URL` precisa existir na hora do `build`.
+## Como publicar
 
-## Antes de publicar
+Nada foi publicado ainda. Os passos abaixo vêm da documentação da Vercel e do
+Railway.
 
-- [ ] Trocar ou confirmar os itens marcados com `EXEMPLO` em `core/content/`:
-      endereço, telefones, horários e quais cultos são transmitidos
-- [ ] Confirmar a autorização de quem aparece nas fotos e nos vídeos
-- [ ] Deixar os vídeos de `public/hero/` abaixo de 3 MB
-- [ ] Pedir à liderança que revise as passagens da Palavra do Dia
-- [ ] Definir `NEXT_PUBLIC_SITE_URL`, se a hospedagem não for a Vercel
+### Site, na Vercel
 
-## Como o código está dividido
+1. Em [vercel.com/new](https://vercel.com/new), importe este repositório.
+2. Em **Root Directory**, escolha `web`. O resto ela detecta sozinha, inclusive o
+   `packages/core`, que fica fora dessa pasta.
+3. Em **Settings → Environment Variables**, confira se o acesso às variáveis do
+   sistema está ligado. É assim que o site descobre o próprio endereço.
 
-```
-core/          dados, regras e tokens visuais, sem Next nem HTML
-components/    peças da interface do site
-app/           páginas
-lib/           o que roda no servidor: hora atual, live e notícias
-docs/brand/    imagens de referência do logo
-```
+A `main` vira produção. As outras branches ganham um endereço de teste, e o da
+`develop` serve de ambiente de dev. Antes de divulgar, passe pela
+[lista do site](web/README.md#antes-de-publicar).
 
-`core/` vai virar um pacote compartilhado com o app. O ESLint bloqueia Next,
-DOM e componentes do site lá dentro. As classes em `core/variants.ts` usam só o
-que também existe no React Native.
+### Back, no Railway
 
-As convenções de código estão no [`AGENTS.md`](AGENTS.md). Valem para pessoas e
-para agentes de IA (Claude Code, Cursor e Copilot).
+1. Crie um projeto a partir deste repositório.
+2. Em **Variables**, crie `RAILWAY_DOCKERFILE_PATH` com o valor
+   `/back/Dockerfile`. A `PORT` ele define sozinho.
+3. Em **Settings**:
+   - **Root Directory**: vazio, porque o `package-lock.json` fica na raiz.
+   - **Watch Paths**: `/back/**` e `/package-lock.json`, para só publicar quando o
+     back mudar.
+   - **Healthcheck Path**: `/health`. A versão nova só entra no ar depois de
+     responder ali.
+   - **Networking**: gere um domínio.
+4. Para o ambiente de dev, duplique o ambiente e troque a branch para `develop`.
+
+Configure pelo painel: serviços novos não aceitam mais o `railway.json`.
+
+### App, nas lojas
+
+O caminho está no [README do app](mobile/README.md#até-as-lojas).
 
 ## Próximas fases
 
-A Fase 1, a interface completa com dados locais, está pronta. As próximas trocam
-a origem dos dados sem refazer as telas.
+A Fase 1, o site completo com dados locais, está pronta. As próximas trocam a
+origem dos dados sem refazer as telas.
 
 | Fase           | O que entra                                                                                      |
 | -------------- | ------------------------------------------------------------------------------------------------ |
 | 2. Integrações | Live do YouTube, notícias do Guiame (com autorização deles), envio direto dos pedidos, Instagram |
 | 3. Painel e IA | Edição do conteúdo sem mexer em código e escolha da passagem do dia por IA                       |
-| 4. App         | Aplicativo em React Native, usando a pasta `core/`                                               |
+| 4. App         | As telas do app, com as mesmas abas e cores do site                                              |
+
+As convenções de código estão nos arquivos `AGENTS.md`, um na [raiz](AGENTS.md) e
+um em cada projeto. Valem para pessoas e para agentes de IA (Claude Code, Cursor e
+Copilot).
 
 ## Créditos
 
