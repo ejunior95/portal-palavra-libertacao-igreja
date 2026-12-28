@@ -1,0 +1,77 @@
+import { Suspense } from "react";
+import { DoveMark } from "@/components/brand/Logo";
+import { ArrowLink } from "@/components/ui/ArrowLink";
+import { Container } from "@/components/ui/Section";
+import { ShareButton } from "@/components/ui/ShareButton";
+import { dateKey } from "@cepl/core/agenda";
+import { church } from "@cepl/core/content/church";
+import { bibleCredit, dailyWords } from "@cepl/core/content/daily-words";
+import { formatDateKey, shareText, wordForDate } from "@cepl/core/daily-word";
+import { verseSize } from "@cepl/core/variants";
+import { getNow } from "@/lib/now";
+
+/** Passagem de hoje. Na home é uma seção; em /palavra, a abertura da página. */
+export function DailyWord({ page = false }: { page?: boolean }) {
+  const Title = page ? "h1" : "h2";
+  return (
+    <section
+      data-surface="navy"
+      className={`relative isolate overflow-hidden bg-navy-900 text-white ${
+        page
+          ? "pt-[calc(var(--header-h)+2.5rem)] pb-16 md:pt-[calc(var(--header-h)+4rem)] md:pb-24"
+          : "py-20 md:py-28"
+      }`}
+    >
+      <DoveMark className="absolute -right-24 -bottom-20 -z-10 w-[26rem] text-navy-800 md:-right-10 md:-bottom-32 md:w-[44rem]" />
+      <Container>
+        <Title className="font-display text-2xl text-gold-300 md:text-3xl">
+          Palavra do dia
+        </Title>
+        <Suspense fallback={<div className="min-h-96" />}>
+          <Today linkToArchive={!page} />
+        </Suspense>
+      </Container>
+    </section>
+  );
+}
+
+async function Today({ linkToArchive }: { linkToArchive: boolean }) {
+  const today = dateKey(await getNow(), church.timeZone);
+  const word = wordForDate(dailyWords, today);
+
+  return (
+    <>
+      <p className="mt-1 text-silver-300 first-letter:uppercase">
+        {formatDateKey(today, true)}
+      </p>
+      <figure className="mt-8 max-w-4xl md:mt-10">
+        <blockquote
+          className={`font-display text-pretty ${verseSize(word.text.length)}`}
+        >
+          “{word.text}”
+        </blockquote>
+        <figcaption className="mt-6 text-lg font-semibold text-gold-300">
+          {word.reference}
+        </figcaption>
+      </figure>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <ShareButton text={shareText(word)} path="/palavra" />
+        {linkToArchive && (
+          <ArrowLink href="/palavra" onNavy>
+            Dias anteriores
+          </ArrowLink>
+        )}
+      </div>
+      <p className="mt-10 max-w-xl text-sm text-silver-300">
+        Texto da {bibleCredit.name}, de {bibleCredit.authors}, sob licença{" "}
+        <a
+          href={bibleCredit.licenseUrl}
+          className="underline underline-offset-2 hover:text-white"
+        >
+          {bibleCredit.license}
+        </a>
+        . {bibleCredit.changes}
+      </p>
+    </>
+  );
+}

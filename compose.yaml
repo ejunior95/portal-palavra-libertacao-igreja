@@ -1,0 +1,50 @@
+# Ambiente local, recarregando ao salvar:
+#   npm run docker           site e back
+#   npm run docker:mobile    o mesmo, mais o app no navegador
+#
+# O "watch" copia para o contêiner o que muda aqui, em vez de compartilhar as
+# pastas. Assim o node_modules do contêiner não se mistura com o da máquina.
+name: cepl
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: dev
+    init: true
+    ports: ["3000:3000"]
+    environment:
+      # Simulam a transmissão e a data. Ver web/README.md.
+      LIVE_MOCK: ${LIVE_MOCK:-}
+      MOCK_NOW: ${MOCK_NOW:-}
+    develop:
+      watch:
+        - { action: sync, path: ./web, target: /app/web }
+        - { action: sync, path: ./packages/core, target: /app/packages/core }
+        - { action: rebuild, path: ./package-lock.json }
+
+  back:
+    build:
+      context: .
+      dockerfile: back/Dockerfile
+      target: dev
+    init: true
+    ports: ["3001:3001"]
+    develop:
+      watch:
+        - { action: sync, path: ./back, target: /app/back }
+        - { action: rebuild, path: ./package-lock.json }
+
+  mobile:
+    profiles: [mobile]
+    build:
+      context: .
+      dockerfile: mobile/Dockerfile
+    init: true
+    ports: ["8081:8081"]
+    develop:
+      watch:
+        - { action: sync, path: ./mobile, target: /app/mobile }
+        - { action: sync, path: ./packages/core, target: /app/packages/core }
+        - { action: rebuild, path: ./package-lock.json }

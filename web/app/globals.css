@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@import "@cepl/core/theme.css";
+
+/* O Tailwind só procura classes dentro de web/. Sem esta linha, as que existem
+   apenas em @cepl/core/variants somem do site sem dar erro. */
+@source "../../packages/core";
+
+@theme inline {
+  --font-display: var(--font-marcellus);
+  --font-sans: var(--font-figtree);
+}
+
+/* Vale enquanto a faixa "Ao vivo" estiver na página. Com isso a aba, o menu e o
+   carrossel acendem juntos, sem repetir a consulta nem usar JavaScript. */
+@custom-variant on-air (:root:has([data-live-bar]) &);
+
+/* Celular deitado: sobra pouca altura, então tudo fica mais compacto. */
+@custom-variant short (@media (orientation: landscape) and (height < 30rem));
+
+@theme {
+  --animate-slow-zoom: slow-zoom 16s ease-out both;
+  --animate-live-pulse: live-pulse 1.8s ease-out infinite;
+  --animate-reveal-forward: reveal-forward 0.9s cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+  --animate-reveal-back: reveal-back 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  /* A mídia nova abre como uma cortina, a partir do lado de onde ela vem. */
+  @keyframes reveal-forward {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes reveal-back {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes slow-zoom {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.07);
+    }
+  }
+
+  @keyframes live-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+}
+
+:root {
+  --header-h: 4rem;
+  --tabbar-h: 4rem;
+  --live-h: 0px;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header-h: 5rem;
+    --tabbar-h: 0rem;
+  }
+}
+
+@variant short {
+  :root {
+    --header-h: 3.5rem;
+    --tabbar-h: 3.5rem;
+  }
+}
+
+/* A faixa "Ao vivo" empurra o carrossel; a altura dele desconta a faixa. */
+:root:has([data-live-bar]) {
+  --live-h: 3.5rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-white);
+    color: var(--color-navy-900);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring, var(--color-blue-600));
+    outline-offset: 3px;
+  }
+
+  [data-surface="navy"] {
+    --focus-ring: var(--color-gold-300);
+  }
+
+  /* Âncoras não ficam escondidas atrás do cabeçalho fixo. */
+  :target {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+}
+
+/* Esconde a barra de rolagem das listas deslizantes, sem impedir a rolagem. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Degradês que garantem a leitura sobre qualquer foto. A queda é suave para
+   não deixar uma faixa visível onde eles terminam. */
+@utility scrim-top {
+  background-image: linear-gradient(
+    to bottom,
+    --alpha(var(--color-navy-950) / 88%),
+    --alpha(var(--color-navy-950) / 66%) 35%,
+    --alpha(var(--color-navy-950) / 30%) 65%,
+    --alpha(var(--color-navy-950) / 9%) 85%,
+    transparent
+  );
+}
+
+@utility scrim-bottom {
+  background-image: linear-gradient(
+    to top,
+    var(--color-navy-950),
+    --alpha(var(--color-navy-950) / 88%) 40%,
+    --alpha(var(--color-navy-950) / 78%) 60%,
+    --alpha(var(--color-navy-950) / 38%) 78%,
+    --alpha(var(--color-navy-950) / 10%) 91%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
