@@ -22,4 +22,29 @@ import type { HeroSlide } from "../types";
  *     alt: "Batismo nas águas",
  *   },
  */
-export const heroSlides: HeroSlide[] = [];
+export const heroSlides: HeroSlide[] = [
+  {
+    kind: "image",
+    src: "/hero/especial-natal.jpg",
+    alt: "Imagem de comemoração do culto especial de Natal da igreja",
+    focal: "50% 30%",
+  },
+  {
+    kind: "video",
+    src: "/hero/louvor.mp4",
+    poster: "/hero/louvor.jpg",
+    alt: "Culto de louvor com a igreja cantando de mãos levantadas",
+  },
+  {
+    kind: "image",
+    src: "/hero/pastor-oracao.jpg",
+    alt: "Pastor orando em pé durante o culto",
+    focal: "50% 30%",
+  },
+  {
+    kind: "video",
+    src: "/hero/maos.mp4",
+    poster: "/hero/maos.jpg",
+    alt: "Compilado de fotos com as mãos dos membros da igreja",
+  },
+];

@@ -26,7 +26,12 @@ export function InstagramFeed() {
             comunidade.
           </p>
           {handle && (
-            <Button href={instagramUrl(handle)} tone="navy" className="mt-6">
+            <Button
+              href={instagramUrl(handle)}
+              tone="navy"
+              // Em telas de 320 px, o nome do perfil só cabe com menos margem.
+              className="mt-6 max-[22.5rem]:px-2"
+            >
               <SocialIcon network="instagram" className="size-5" />
               Seguir @{handle}
             </Button>

@@ -38,7 +38,7 @@ export default function AoVivoPage() {
             {youtube ? (
               <Button href={youtubeUrl(youtube)} tone="navy" size="lg">
                 <SocialIcon network="youtube" className="size-6" />
-                Abrir nosso canal no YouTube
+                Abrir canal no YouTube
               </Button>
             ) : (
               <SetupNote>

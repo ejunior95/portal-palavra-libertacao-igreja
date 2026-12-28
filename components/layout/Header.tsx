@@ -56,7 +56,7 @@ export function Header() {
           </ul>
         </nav>
 
-        <Button href="/oracao" tone="outlineOnNavy" className="shrink-0 px-4">
+        <Button href="/oracao" className="shrink-0 px-4">
           <HandHeart aria-hidden className="size-5 max-[22.5rem]:hidden" />
           Pedir oração
         </Button>

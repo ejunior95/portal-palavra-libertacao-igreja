@@ -8,8 +8,9 @@ const query = (params: Record<string, string>) =>
 export const directionsUrl = (address: string) =>
   `https://www.google.com/maps/dir/?${query({ api: "1", destination: address })}`;
 
+/** Mapa em satélite, com os nomes das ruas por cima (t=h). */
 export const mapEmbedUrl = (address: string) =>
-  `https://www.google.com/maps?${query({ q: address, output: "embed" })}`;
+  `https://www.google.com/maps?${query({ q: address, t: "h", z: "18", output: "embed" })}`;
 
 export const whatsappUrl = (number: string, text?: string) =>
   `https://wa.me/${number}${text ? `?${query({ text })}` : ""}`;
