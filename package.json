@@ -5,7 +5,8 @@
   "workspaces": [
     "packages/*",
     "web",
-    "back"
+    "back",
+    "mobile"
   ],
   "engines": {
     "node": "24.x"
@@ -13,6 +14,7 @@
   "scripts": {
     "dev:web": "npm run dev -w web",
     "dev:back": "npm run start:dev -w back",
+    "dev:mobile": "npm run start -w mobile",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
