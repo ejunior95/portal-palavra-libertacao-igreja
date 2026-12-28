@@ -1,0 +1,26 @@
+{
+  "name": "@cepl/core",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./theme.css": "./theme.css",
+    "./*": "./*.ts"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "eslint": "^9",
+    "eslint-plugin-react-hooks": "^7",
+    "typescript": "^5",
+    "typescript-eslint": "^8",
+    "vitest": "^5.1.2"
+  }
+}
