@@ -4,13 +4,15 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "web"
+    "web",
+    "back"
   ],
   "engines": {
     "node": "24.x"
   },
   "scripts": {
     "dev:web": "npm run dev -w web",
+    "dev:back": "npm run start:dev -w back",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
