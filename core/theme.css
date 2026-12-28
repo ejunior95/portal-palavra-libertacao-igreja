@@ -1,0 +1,39 @@
+/*
+ * Tokens da marca CEPL, extraídos do logo.
+ * Compartilhados entre o site e o futuro app: bibliotecas como Uniwind leem o
+ * mesmo bloco @theme no React Native. As fontes ficam fora daqui porque cada
+ * plataforma carrega fontes de um jeito.
+ */
+@theme {
+  /* Paleta fechada: remove as cores padrão do Tailwind. */
+  --color-*: initial;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-navy-950: #041725;
+  --color-navy-900: #07273e;
+  --color-navy-800: #0c3553;
+  --color-navy-700: #184666;
+
+  --color-blue-600: #1c5f92;
+  --color-blue-700: #164c76;
+
+  --color-silver-50: #f5f7f9;
+  --color-silver-100: #e8ecf0;
+  --color-silver-200: #d3d9e0;
+  --color-silver-300: #b4bcc6;
+  --color-silver-500: #7c8794;
+  --color-silver-600: #5b6673;
+
+  --color-gold-200: #efe3bf;
+  --color-gold-300: #dcca9e;
+  --color-gold-700: #7c5c1e;
+
+  /* Fora da paleta de propósito: só para o sinal "Ao vivo". */
+  --color-live: #d92d2d;
+  --color-live-dark: #b32222;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+}

@@ -1,30 +1,42 @@
-import Link from "next/link";
-import { ComponentProps } from "react";
+import type { ComponentProps } from "react";
+import { button, type ButtonSize, type ButtonTone } from "@/core/variants";
+import { SmartLink, type SmartLinkProps } from "./SmartLink";
 
-type ButtonVariant = "primary" | "secondary" | "outline";
-
-type ButtonProps = ComponentProps<typeof Link> & {
-  variant?: ButtonVariant;
+const hover: Record<ButtonTone, string> = {
+  gold: "hover:bg-gold-200",
+  navy: "hover:bg-navy-700",
+  outline: "hover:border-navy-900 hover:bg-silver-50",
+  outlineOnNavy: "hover:border-white hover:bg-navy-800",
+  live: "hover:bg-live-dark",
 };
 
-const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "bg-gold text-white hover:bg-gold-dark border border-gold hover:border-gold-dark",
-  secondary:
-    "bg-white text-gold-dark border border-gold hover:bg-gold-light/30",
-  outline:
-    "bg-transparent text-gold-dark border border-gold hover:bg-gold-light/20",
-};
+type ButtonProps = { tone?: ButtonTone; size?: ButtonSize } & (
+  SmartLinkProps | ({ href?: undefined } & ComponentProps<"button">)
+);
 
+/** Botão ou link com a mesma aparência: com `href` vira link. */
 export function Button({
-  variant = "primary",
+  tone = "gold",
+  size = "md",
   className = "",
   ...props
 }: ButtonProps) {
-  return (
-    <Link
-      className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-medium transition-colors ${variantClasses[variant]} ${className}`}
-      {...props}
-    />
+  const classes = [
+    button.box,
+    button.label,
+    button.tones[tone].box,
+    button.tones[tone].label,
+    button.sizes[size].box,
+    button.sizes[size].label,
+    hover[tone],
+    // No celular, sozinho na linha, ocupa a largura toda.
+    "cursor-pointer transition-colors active:translate-y-px sm:w-fit",
+    className,
+  ].join(" ");
+
+  return props.href === undefined ? (
+    <button type="button" {...props} className={classes} />
+  ) : (
+    <SmartLink {...props} className={classes} />
   );
 }

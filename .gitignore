@@ -20,6 +20,9 @@
 # production
 /build
 
+# originais de fotos e vídeos; o site usa os de public/
+/media/
+
 # misc
 .DS_Store
 *.pem
