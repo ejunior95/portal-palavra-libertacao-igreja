@@ -12,12 +12,15 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev:web": "npm run dev -w web",
-    "dev:back": "npm run start:dev -w back",
-    "dev:mobile": "npm run start -w mobile",
+    "dev:web": "npm run dev -w web --",
+    "dev:back": "npm run start:dev -w back --",
+    "dev:mobile": "npm run start -w mobile --",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "docker": "docker compose up --build --watch",
+    "docker:mobile": "docker compose --profile mobile up --build --watch",
+    "docker:prod": "docker compose -f compose.prod.yaml up --build"
   }
 }
