@@ -92,6 +92,9 @@ A `main` vira produção. As outras branches ganham um endereço de teste, e o d
    `/back/Dockerfile`. A `PORT` ele define sozinho.
 3. Em **Settings**:
    - **Root Directory**: vazio, porque o `package-lock.json` fica na raiz.
+   - **Custom Start Command**: vazio, para valer o comando do `Dockerfile`. Se
+     vier preenchido com `npm run start`, apague: ele chama o `nest`, que não vai
+     para a imagem de produção, e o back não sobe.
    - **Watch Paths**: `/back/**` e `/package-lock.json`, para só publicar quando o
      back mudar.
    - **Healthcheck Path**: `/health`. A versão nova só entra no ar depois de
