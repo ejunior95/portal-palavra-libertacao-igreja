@@ -2,11 +2,13 @@ import { Suspense } from "react";
 import { DoveMark } from "@/components/brand/Logo";
 import { LitText } from "@/components/motion/LitText";
 import { ArrowLink } from "@/components/ui/ArrowLink";
+import { BibleCredit } from "@/components/ui/BibleCredit";
 import { Container } from "@/components/ui/Section";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { dateKey } from "@cepl/core/agenda";
+import { parseReference, passagePath } from "@cepl/core/bible";
 import { church } from "@cepl/core/content/church";
-import { bibleCredit, dailyWords } from "@cepl/core/content/daily-words";
+import { dailyWords } from "@cepl/core/content/daily-words";
 import { formatDateKey, shareText, wordForDate } from "@cepl/core/daily-word";
 import { verseSize } from "@cepl/core/variants";
 import { getNow } from "@/lib/now";
@@ -41,6 +43,7 @@ export function DailyWord({ page = false }: { page?: boolean }) {
 async function Today({ page }: { page: boolean }) {
   const today = dateKey(await getNow(), church.timeZone);
   const word = wordForDate(dailyWords, today);
+  const passage = parseReference(word.reference);
   const quote = `“${word.text}”`;
 
   return (
@@ -61,22 +64,20 @@ async function Today({ page }: { page: boolean }) {
       </figure>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <ShareButton text={shareText(word)} path="/palavra" />
+        {passage && (
+          <ArrowLink href={passagePath(passage)} onNavy>
+            Ler o capítulo
+          </ArrowLink>
+        )}
         {!page && (
           <ArrowLink href="/palavra" onNavy>
             Dias anteriores
           </ArrowLink>
         )}
       </div>
-      <p className="mt-10 max-w-xl text-sm text-silver-300">
-        Texto da {bibleCredit.name}, de {bibleCredit.authors}, sob licença{" "}
-        <a
-          href={bibleCredit.licenseUrl}
-          className="underline underline-offset-2 hover:text-white"
-        >
-          {bibleCredit.license}
-        </a>
-        . {bibleCredit.changes}
-      </p>
+      <div className="mt-10">
+        <BibleCredit onNavy />
+      </div>
     </>
   );
 }

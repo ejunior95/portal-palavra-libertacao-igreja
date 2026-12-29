@@ -4,7 +4,7 @@ import {
   moveCarousel,
   type CarouselMove,
   type CarouselState,
-} from "./use-carousel";
+} from "./use-carousel.ts";
 
 const next = { type: "next" } as const;
 const previous = { type: "previous" } as const;

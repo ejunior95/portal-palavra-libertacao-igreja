@@ -7,8 +7,8 @@ import {
   nextOccurrences,
   schemaHours,
   zonedTime,
-} from "./agenda";
-import type { SpecialEvent, WeeklyService } from "./types";
+} from "./agenda.ts";
+import type { SpecialEvent, WeeklyService } from "./types.ts";
 
 const timeZone = "America/Sao_Paulo";
 

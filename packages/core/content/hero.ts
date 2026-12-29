@@ -1,4 +1,4 @@
-import type { HeroSlide } from "../types";
+import type { HeroSlide } from "../types.ts";
 
 /**
  * Fotos e vídeos do carrossel de abertura, na ordem em que aparecem.

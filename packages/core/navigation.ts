@@ -4,8 +4,10 @@ export type IconName =
   | "CalendarDays"
   | "Radio"
   | "BookOpen"
+  | "BookOpenText"
   | "Menu"
   | "HandHeart"
+  | "Music"
   | "Newspaper"
   | "Church"
   | "MapPin";
@@ -30,6 +32,18 @@ export const moreItems: (NavItem & { hint: string })[] = [
     hint: "Conte com a nossa intercessão",
   },
   {
+    label: "Bíblia",
+    path: "/biblia",
+    icon: "BookOpenText",
+    hint: "Leia e entenda cada passagem",
+  },
+  {
+    label: "Cante com Expressão de Louvor",
+    path: "/louvor",
+    icon: "Music",
+    hint: "A canção de cada culto, com a letra",
+  },
+  {
     label: "Notícias",
     path: "/noticias",
     icon: "Newspaper",
@@ -49,13 +63,16 @@ export const moreItems: (NavItem & { hint: string })[] = [
   },
 ];
 
-/** Menu do topo, no desktop. */
+/**
+ * Menu do topo, no desktop. Oito itens não cabem em 1024 px: o logotipo já leva ao
+ * início, e a home leva às notícias quando há alguma.
+ */
 export const headerItems: { label: string; path: string }[] = [
-  { label: "Início", path: "/" },
   { label: "Agenda", path: "/agenda" },
   { label: "Ao vivo", path: "/ao-vivo" },
   { label: "Palavra", path: "/palavra" },
-  { label: "Notícias", path: "/noticias" },
+  { label: "Bíblia", path: "/biblia" },
+  { label: "Louvor", path: "/louvor" },
   { label: "Quem somos", path: "/sobre" },
   { label: "Contato", path: "/contato" },
 ];
@@ -64,8 +81,9 @@ export function isActivePath(current: string, path: string) {
   return path === "/" ? current === "/" : current.startsWith(path);
 }
 
-/** Em telas internas, acende a aba Mais. */
+/** Em telas internas, acende a aba Mais. A Bíblia fica com a Palavra. */
 export function activeTabPath(current: string) {
+  if (isActivePath(current, "/biblia")) return "/palavra";
   const inside = moreItems.some((item) => isActivePath(current, item.path));
   return inside
     ? "/mais"

@@ -1,18 +1,9 @@
-import type { DailyWord } from "../types";
-import words from "./daily-words.json";
+import type { DailyWord } from "../types.ts";
+import words from "./daily-words.json" with { type: "json" };
 
 /**
- * Passagens da Palavra do Dia, uma por dia, em ciclo. Na fase do backend, o
- * agente de IA passa a escolher a referência; o texto continua vindo de uma
- * Bíblia, nunca gerado pelo modelo.
+ * Passagens da Palavra do Dia, uma por dia, em ciclo. O texto é copiado de
+ * content/bible/ por scripts/import-bible.ts: para incluir uma passagem, escreva
+ * só a referência no JSON, com `text` vazio, e rode o script.
  */
 export const dailyWords: DailyWord[] = words;
-
-/** A licença CC BY 4.0 exige o crédito e o aviso de que houve ajuste. */
-export const bibleCredit = {
-  name: "Bíblia Livre",
-  license: "CC BY 4.0",
-  licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.pt-br",
-  authors: "Diego Santos, Mario Sérgio e Marco Teles, 2018",
-  changes: "Colchetes editoriais e títulos dos salmos omitidos.",
-} as const;

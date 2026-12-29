@@ -19,7 +19,7 @@ As regras gerais e as do `@cepl/core` estão no [`AGENTS.md` da raiz](../AGENTS.
 | ------------- | -------------------------------------------------------------------------------------- |
 | `components/` | Interface: `ui/` genérica, `sections/` das páginas, `layout/` fixa, `motion/` com GSAP |
 | `app/`        | Rotas. Compõem seções e definem `metadata`                                             |
-| `lib/`        | Servidor: hora atual, live, notícias e endereço do site                                |
+| `lib/`        | Servidor: hora atual, live, notícias, louvor e endereços                               |
 
 Dentro do site, importe com `@/`.
 
@@ -30,6 +30,19 @@ Dentro do site, importe com `@/`.
   página estática e ignora o `MOCK_NOW`.
 - Dê ao `fallback` do `<Suspense>` uma altura parecida com a do conteúdo, para a
   página não pular.
+- Função com `"use cache"` usa `clock()`, do mesmo arquivo: ali vale a hora em que a
+  leitura foi feita.
+
+## Dados de fora
+
+- `getWorship()` (`lib/worship.ts`) lê a planilha de louvor e guarda por 5 minutos.
+  Chame fora do `<Suspense>`: assim a leitura fica com a página, e o Next segue
+  mostrando a última que deu certo se o Google falhar. O erro que ela solta é de
+  propósito.
+- Letra que falta na planilha vem do LRCLIB, por `findLyrics()` (`@cepl/core/lyrics`).
+  Se ele cair, a canção fica sem letra e a página continua.
+- O back atende em `/api/*`, por um `rewrite` para `BACK_URL`. Sem essa variável em
+  produção, `backUrl` fica vazio: esconda o que depende dele.
 
 ## Componentes
 
@@ -43,6 +56,9 @@ Dentro do site, importe com `@/`.
   `packages/core/navigation.ts` e o mapa em `components/ui/Icon.tsx`.
 - Dado que ainda falta cadastrar: esconda o trecho em produção e avise com
   `SetupNote` em desenvolvimento.
+- Troca de versículo passa por `components/bible/verse-address.ts`. Âncora comum
+  (`<a href="#v16">`) deixa no histórico uma entrada que o Next não reconhece, e o
+  "voltar" para na página errada.
 - Imagem de um domínio novo precisa entrar em `images.remotePatterns`, no
   `next.config.ts`.
 
@@ -51,8 +67,8 @@ Dentro do site, importe com `@/`.
 - Cor fora da paleta não gera nada: `bg-red-500` e afins ficam sem efeito.
 - O Tailwind só enxerga as classes do `@cepl/core` por causa do `@source` em
   `app/globals.css`. Sem ele, parte do visual some sem dar erro.
-- Azul-noite fica no carrossel, na Palavra do Dia, no topo das páginas e no
-  rodapé. O resto é branco e prata.
+- Azul-noite fica no carrossel, na Palavra do Dia, no topo das páginas, no rodapé e
+  no modo Cantar. O resto é branco e prata.
 - Títulos usam `font-display` e os papéis de `text` em `@cepl/core/variants`.
 - Todo bloco de fundo azul leva `data-surface="navy"`, que troca a cor do foco.
 - O cabeçalho é transparente e as páginas começam por baixo dele. Toda página abre

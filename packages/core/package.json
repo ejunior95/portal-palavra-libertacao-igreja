@@ -2,6 +2,7 @@
   "name": "@cepl/core",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "exports": {
     "./theme.css": "./theme.css",
     "./*": "./*.ts"

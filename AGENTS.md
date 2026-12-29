@@ -3,12 +3,12 @@
 Monorepo da Comunidade Evangélica Palavra de Libertação, com workspaces do npm,
 Node 24 e TypeScript.
 
-| Pasta            | O que é                                                               |
-| ---------------- | --------------------------------------------------------------------- |
-| `web/`           | Site em Next.js 16                                                    |
-| `mobile/`        | App em React Native, com Expo 58                                      |
-| `back/`          | Back em NestJS 12                                                     |
-| `packages/core/` | `@cepl/core`: dados da igreja, regras e cores que o site e o app usam |
+| Pasta            | O que é                                                          |
+| ---------------- | ---------------------------------------------------------------- |
+| `web/`           | Site em Next.js 16                                               |
+| `mobile/`        | App em React Native, com Expo 58                                 |
+| `back/`          | Back em NestJS 12                                                |
+| `packages/core/` | `@cepl/core`: dados da igreja, regras e cores que os outros usam |
 
 Aqui ficam as regras que valem para todos. Antes de mexer num projeto, leia também
 o `AGENTS.md` da pasta dele. Esses arquivos são a fonte única das regras para
@@ -35,18 +35,25 @@ Antes de dizer que uma mudança está pronta, rode lint, typecheck, testes e bui
 
 ## `packages/core`
 
-| O quê       | O que entra                                             |
-| ----------- | ------------------------------------------------------- |
-| `content/`  | Dados da igreja: contatos, agenda, carrossel, passagens |
-| `*.ts`      | Regras, tipos, links, navegação e variantes visuais     |
-| `theme.css` | Cores e cantos arredondados                             |
+| O quê            | O que entra                                             |
+| ---------------- | ------------------------------------------------------- |
+| `content/`       | Dados da igreja: contatos, agenda, carrossel, passagens |
+| `content/bible/` | Texto da Bíblia, gerado por script                      |
+| `*.ts`           | Regras, tipos, links, navegação e variantes visuais     |
+| `theme.css`      | Cores e cantos arredondados                             |
 
 - É lido direto em TypeScript, sem build: `@cepl/core/agenda` é o arquivo
   `packages/core/agenda.ts`.
-- Roda no site e no app. Não importe Next, `react-dom`, `react-native`, Expo nem
-  nada de `web/`, `mobile/` ou `back/`, e não use `window`, `document` ou
+- Roda no site, no app e no back. Não importe Next, `react-dom`, `react-native`,
+  Expo nem nada de `web/`, `mobile/` ou `back/`, e não use `window`, `document` ou
   `navigator`. O ESLint bloqueia. React puro (hooks) pode.
-- Dentro dele, use imports relativos.
+- Dentro dele, use imports relativos terminados em `.ts`, porque no back quem lê
+  estes arquivos é o próprio Node. JSON leva `with { type: "json" }`.
+- Não edite `content/bible/` à mão. Só o
+  `node packages/core/scripts/import-bible.ts` escreve ali, e ele também preenche o
+  texto da Palavra do Dia.
+- São 4,5 MB de Bíblia: `bible-text.ts` só pode ser lido no servidor. Componente
+  de cliente usa `bible.ts`, que tem as referências e não carrega o texto.
 - Regra de negócio nova vai para lá, com teste ao lado (`arquivo.test.ts`).
 - Não escreva dados da igreja direto nas telas: leia de `content/`.
 - Monte endereços externos com as funções de `links.ts`.
@@ -65,6 +72,12 @@ Antes de dizer que uma mudança está pronta, rode lint, typecheck, testes e bui
   Nomes no código em inglês. Comentários explicam o porquê, não o quê.
 - **Versículos:** nunca escreva, complete nem parafraseie de memória. O texto vem
   da Bíblia Livre, e o crédito da licença (`bibleCredit`) continua na tela.
+- **IA:** escreve só a explicação, sempre com o aviso de que foi ela. Versículo e
+  letra de música nunca vêm do modelo: dele aproveitamos as referências, o código
+  confere cada uma e busca o texto na nossa Bíblia. Nenhum dado pessoal vai para
+  ela.
+- **Letra de música:** vem da planilha de louvor ou, se faltar nela, do LRCLIB, e só
+  quando título e autor batem.
 - **Pedido de oração é dado sensível (LGPD).** Não grave em banco, log, analytics
   nem no navegador ou no aparelho. O formulário promete "O site não guarda nada".
 - Não invente dados da igreja. O que não foi confirmado leva um comentário
@@ -82,13 +95,15 @@ Antes de dizer que uma mudança está pronta, rode lint, typecheck, testes e bui
 
 ## Fases
 
-A Fase 1, o site com dados locais, está pronta. As próximas trocam a origem dos
+A Fase 1, o site com dados locais, está pronta, e já entraram a Bíblia digital, as
+explicações da IA e o Cante com Expressão de Louvor. As próximas trocam a origem dos
 dados sem refazer telas. Não adiante uma fase sem que peçam.
 
 - **Fase 2, integrações:** live do YouTube em `web/lib/live.ts`, RSS do Guiame em
   `web/lib/news.ts` (depende de autorização do portal), envio direto dos formulários
   em `web/components/forms/` e API do Instagram quando houver acesso à conta.
-- **Fase 3, painel e IA:** edição do conteúdo num painel. A IA escolhe a passagem,
-  mas o texto continua vindo de uma Bíblia.
+- **Fase 3, painel:** edição do conteúdo num painel, no lugar da planilha de louvor e
+  dos arquivos de `content/`. A IA passa a escolher a passagem do dia, mas o texto
+  continua vindo da Bíblia.
 - **Fase 4, app:** as cinco abas do site em `mobile/`, com as cores de `theme.css`
   aplicadas pelo Uniwind.

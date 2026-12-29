@@ -1,11 +1,13 @@
 import {
   BookOpen,
+  BookOpenText,
   CalendarDays,
   Church,
   HandHeart,
   House,
   MapPin,
   Menu,
+  Music,
   Newspaper,
   Radio,
   type LucideProps,
@@ -14,12 +16,14 @@ import type { IconName } from "@cepl/core/navigation";
 
 const icons = {
   BookOpen,
+  BookOpenText,
   CalendarDays,
   Church,
   HandHeart,
   House,
   MapPin,
   Menu,
+  Music,
   Newspaper,
   Radio,
 };

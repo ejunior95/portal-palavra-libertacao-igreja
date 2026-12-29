@@ -10,6 +10,10 @@
     "isolatedModules": true,
     "strict": true,
     "skipLibCheck": true,
+    // O back roda estes arquivos direto no Node, que só apaga os tipos.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "noEmit": true
   }
 }

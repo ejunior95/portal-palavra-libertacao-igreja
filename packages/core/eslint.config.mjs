@@ -1,8 +1,10 @@
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
+  // Gerado por scripts/import-bible.ts: são 4 MB de texto.
+  globalIgnores(["content/bible/"]),
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
   // O site e o app leem este pacote: ele não pode depender do Next, do DOM, do

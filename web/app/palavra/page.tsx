@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PassagePicker } from "@/components/bible/PassagePicker";
 import { DailyWord } from "@/components/sections/DailyWord";
 import { Section } from "@/components/ui/Section";
 import { dateKey } from "@cepl/core/agenda";
@@ -21,6 +22,13 @@ export default function PalavraPage() {
     <>
       <DailyWord page />
       <Section>
+        <h2 className={text.sectionTitle}>Leia a Bíblia</h2>
+        <p className={`mt-3 mb-8 text-silver-600 ${text.lead}`}>
+          Escolha uma passagem para ler e entender melhor.
+        </p>
+        <PassagePicker />
+      </Section>
+      <Section tone="silver">
         <h2 className={text.sectionTitle}>Dias anteriores</h2>
         <Suspense fallback={<div className="min-h-screen" />}>
           <PreviousDays />
