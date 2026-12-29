@@ -44,3 +44,7 @@ export const facebookUrl = (handle: string) =>
  */
 export const sheetCsvUrl = (id: string, tab: string) =>
   `https://docs.google.com/spreadsheets/d/${id}/export?${query({ format: "csv", gid: tab })}`;
+
+/** Busca de letras no LRCLIB. Só leva título e autor. */
+export const lyricsSearchUrl = (title: string, author: string) =>
+  `https://lrclib.net/api/search?${query({ track_name: title, artist_name: author })}`;

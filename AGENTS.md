@@ -76,6 +76,8 @@ Antes de dizer que uma mudança está pronta, rode lint, typecheck, testes e bui
   letra de música nunca vêm do modelo: dele aproveitamos as referências, o código
   confere cada uma e busca o texto na nossa Bíblia. Nenhum dado pessoal vai para
   ela.
+- **Letra de música:** vem da planilha de louvor ou, se faltar nela, do LRCLIB, e só
+  quando título e autor batem.
 - **Pedido de oração é dado sensível (LGPD).** Não grave em banco, log, analytics
   nem no navegador ou no aparelho. O formulário promete "O site não guarda nada".
 - Não invente dados da igreja. O que não foi confirmado leva um comentário

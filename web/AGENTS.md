@@ -39,6 +39,8 @@ Dentro do site, importe com `@/`.
   Chame fora do `<Suspense>`: assim a leitura fica com a página, e o Next segue
   mostrando a última que deu certo se o Google falhar. O erro que ela solta é de
   propósito.
+- Letra que falta na planilha vem do LRCLIB, por `findLyrics()` (`@cepl/core/lyrics`).
+  Se ele cair, a canção fica sem letra e a página continua.
 - O back atende em `/api/*`, por um `rewrite` para `BACK_URL`. Sem essa variável em
   produção, `backUrl` fica vazio: esconda o que depende dele.
 

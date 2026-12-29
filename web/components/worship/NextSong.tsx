@@ -14,7 +14,6 @@ export function NextSong({
   now,
 }: {
   next: UpcomingSong;
-  /** Falta quando o título marcado não está no repertório. */
   song?: Song;
   now: Date;
 }) {

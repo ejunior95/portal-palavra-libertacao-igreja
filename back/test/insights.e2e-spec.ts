@@ -5,6 +5,10 @@ import request from "supertest";
 import type { App } from "supertest/types.js";
 import { AppModule } from "../src/app.module.js";
 
+// Sem a planilha da igreja, o back usa as canções de exemplo e o teste não
+// depende da internet.
+vi.mock("@cepl/core/content/worship", () => ({ worshipSheet: null }));
+
 const answer = {
   context: "Jesus conversa com Nicodemos.",
   meaning: "Deus amou o mundo e deu o seu Filho.",

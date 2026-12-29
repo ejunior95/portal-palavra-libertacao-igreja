@@ -107,7 +107,7 @@ export type Song = {
   id: string;
   title: string;
   author?: string;
-  /** Fica vazio enquanto a letra não é cadastrada. */
+  /** Fica vazio quando a letra não está na planilha nem foi achada na busca. */
   stanzas: Stanza[];
   videoUrl?: string;
 };
@@ -116,17 +116,15 @@ export type ScheduledSong = {
   /** "AAAA-MM-DD". */
   date: string;
   title: string;
-  /** Falta quando o título não está no repertório. */
-  songId?: string;
+  songId: string;
 };
 
 export type Worship = { songs: Song[]; schedule: ScheduledSong[] };
 
-/** Planilha do Google. As abas são os números depois de "gid=" no endereço. */
+/** Planilha do Google. A aba é o número depois de "gid=" no endereço. */
 export type WorshipSheet = {
   id: string;
-  songsTab: string;
-  scheduleTab: string;
+  tab: string;
 };
 
 export type LiveStatus =

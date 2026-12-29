@@ -59,45 +59,58 @@ os mesmos dados. Não é preciso mexer nas telas.
 
 ## Planilha de louvor
 
-As canções do Cante com Expressão de Louvor ficam numa planilha do Google. Quem cuida do
-louvor edita por lá, e o site mostra a mudança em cerca de 5 minutos, sem publicar nada.
+A canção de cada culto fica numa planilha do Google. Quem cuida do louvor preenche data,
+título e autor, e o site busca a letra sozinho. A mudança aparece em cerca de 5 minutos,
+sem publicar nada.
 
 ### Como montar
 
-1. Crie uma planilha com duas abas. A primeira linha de cada uma tem os nomes das
-   colunas:
+1. Crie uma planilha com uma aba só e estes nomes na primeira linha:
 
-   | Aba     | Colunas                      |
-   | ------- | ---------------------------- |
-   | Canções | Título, Autor, Letra e Vídeo |
-   | Cultos  | Data (dd/mm/aaaa) e Canção   |
+   | Data       | Título        | Autor (quem gravou) | Letra | Vídeo |
+   | ---------- | ------------- | ------------------- | ----- | ----- |
+   | 03/01/2027 | Lugar Secreto | Gabriela Rocha      |       |       |
 
-2. Na aba Cultos, para evitar erro de digitação: selecione a coluna Data e use
-   **Formatar → Número → Data**. Na coluna Canção, use **Dados → Validação de dados →
-   Menu suspenso (de um intervalo)** e escolha a coluna Título da outra aba.
-3. Em **Compartilhar**, mude o acesso geral para **Qualquer pessoa com o link** e
+   Letra e Vídeo são opcionais. Selecione a coluna Data e use **Formatar → Número →
+   Data**.
+
+2. Em **Compartilhar**, mude o acesso geral para **Qualquer pessoa com o link** e
    **Leitor**. Quem tem o link lê tudo: não ponha telefone nem outro dado pessoal.
-4. Copie do endereço da planilha o código entre `/d/` e `/edit` e, em cada aba, o
-   número depois de `gid=`. Ponha os três em `packages/core/content/worship.ts`:
+3. Copie do endereço da planilha o código entre `/d/` e `/edit` e o número depois de
+   `gid=`. Ponha os dois em `packages/core/content/worship.ts`:
 
    ```ts
    export const worshipSheet: WorshipSheet | null = {
      id: "código da planilha",
-     songsTab: "número da aba Canções",
-     scheduleTab: "número da aba Cultos",
+     tab: "número da aba",
    };
    ```
 
 ### Como preencher
 
-- **Letra:** a linha em branco separa as estrofes. "Refrão", "Ponte" e "Verso 2",
-  sozinhos numa linha, viram título. Só "Refrão", sem letra embaixo, repete o refrão.
-- Colar a letra pode espalhar as linhas por várias células, uma embaixo da outra. Pode
-  deixar assim: linha sem título continua a canção de cima.
-- **Vídeo:** só link do YouTube, e pode ficar vazio.
-- **Cultos:** uma linha por data. O título precisa ser igual ao da aba Canções, mas
-  acento e maiúscula não importam. O horário vem da agenda do site.
-- Confirme com o autor ou a editora se a letra pode ser publicada.
+- **Data:** dia, mês e ano, com uma linha por culto. O horário vem da agenda do site.
+  Sem data, a canção aparece só no repertório.
+- **Autor:** quem gravou a versão que vocês cantam, não o compositor. É com ele e o
+  título que o site confere se achou a canção certa. Sem autor, não há busca.
+- **Canção repetida:** escreva o mesmo título na data nova. Letra e vídeo não precisam
+  ir de novo.
+- **Vídeo:** só link do YouTube.
+
+### De onde vem a letra
+
+Com a coluna Letra vazia, o site procura no [LRCLIB](https://lrclib.net), uma base
+aberta em que qualquer pessoa envia letras. Por isso, **leia a letra no site antes do
+culto**. Se ela estiver errada, for de outra versão ou não aparecer, cole a certa na
+coluna Letra: a da planilha sempre vale mais.
+
+- Dê dois cliques na célula antes de colar. Sem isso, a letra se espalha pelas linhas de
+  baixo e cai nas outras canções.
+- A linha em branco separa as estrofes. "Refrão", "Ponte" e "Verso 2", sozinhos numa
+  linha, viram título. Só "Refrão", sem letra embaixo, repete o refrão.
+- Letra achada fica guardada por um mês. A que não foi achada é procurada de novo a cada
+  hora.
+- Estar no LRCLIB não é autorização: confirme com o autor ou a editora se a letra pode
+  ser publicada.
 
 ## Fotos e vídeos da abertura
 

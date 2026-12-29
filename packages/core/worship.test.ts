@@ -3,24 +3,44 @@ import { church } from "./content/church.ts";
 import type { SpecialEvent, WeeklyService } from "./types.ts";
 import {
   parseLyrics,
-  parseSchedule,
-  parseSongs,
+  parseWorship,
   readWorship,
   upcomingSongs,
 } from "./worship.ts";
 
 const { timeZone } = church;
 
-describe("parseSongs", () => {
+describe("parseWorship", () => {
+  it("liga cada data à canção da mesma linha", () => {
+    const csv = `Data,Título,Autor (quem gravou)
+3/1/2027,Ele é Fiel,Fulana
+06/01/2027,Outra,Sicrano`;
+    expect(parseWorship(csv)).toEqual({
+      songs: [
+        {
+          id: "ele-e-fiel",
+          title: "Ele é Fiel",
+          author: "Fulana",
+          stanzas: [],
+        },
+        { id: "outra", title: "Outra", author: "Sicrano", stanzas: [] },
+      ],
+      schedule: [
+        { date: "2027-01-03", title: "Ele é Fiel", songId: "ele-e-fiel" },
+        { date: "2027-01-06", title: "Outra", songId: "outra" },
+      ],
+    });
+  });
+
   it("lê letra com vírgula, aspas e quebra de linha", () => {
     const csv = [
-      "Título,Autor,Letra,Vídeo",
-      '"Rei, meu Rei",Fulano,"Linha um, com vírgula',
+      "Data,Título,Autor,Letra,Vídeo",
+      '03/01/2027,"Rei, meu Rei",Fulano,"Linha um, com vírgula',
       'Ele diz ""vem""',
       "",
       'Outra estrofe",https://youtu.be/abc123',
     ].join("\r\n");
-    expect(parseSongs(csv)).toEqual([
+    expect(parseWorship(csv).songs).toEqual([
       {
         id: "rei-meu-rei",
         title: "Rei, meu Rei",
@@ -34,15 +54,45 @@ describe("parseSongs", () => {
     ]);
   });
 
+  it("junta a canção que volta em outro culto, mesmo preenchida pela metade", () => {
+    const csv = `Data,Título,Autor,Letra
+03/01/2027,Ele é Fiel,Fulana,
+10/01/2027,ele e fiel,,Linha`;
+    const { songs, schedule } = parseWorship(csv);
+    expect(songs).toEqual([
+      expect.objectContaining({
+        title: "Ele é Fiel",
+        author: "Fulana",
+        stanzas: [{ lines: ["Linha"] }],
+      }),
+    ]);
+    expect(schedule.map(({ songId }) => songId)).toEqual([
+      "ele-e-fiel",
+      "ele-e-fiel",
+    ]);
+  });
+
+  it("separa títulos iguais de autores diferentes", () => {
+    const csv = `Data,Título,Autor
+03/01/2027,Santo,Fulana
+10/01/2027,Santo,Sicrano
+17/01/2027,!!!,Sicrano`;
+    const { songs, schedule } = parseWorship(csv);
+    expect(songs.map(({ id }) => id)).toEqual(["santo", "santo-2", "cancao"]);
+    expect(schedule[1].songId).toBe("santo-2");
+  });
+
   it("junta a letra espalhada em várias linhas da planilha", () => {
-    const csv = `Título,Autor,Letra
-Primeira,,Linha um
+    const csv = `Data,Título,Letra
+03/01/2027,Primeira,Linha um
 ,,Linha dois
 ,,
 ,,Linha três
-Segunda,,Outra letra
+10/01/2027,,
+,,Solta
+17/01/2027,Segunda,Outra letra
 ,,`;
-    const [first, second] = parseSongs(csv);
+    const [first, second] = parseWorship(csv).songs;
     expect(first.stanzas).toEqual([
       { lines: ["Linha um", "Linha dois"] },
       { lines: ["Linha três"] },
@@ -51,26 +101,25 @@ Segunda,,Outra letra
   });
 
   it("acha as colunas em qualquer ordem, com um título em cima", () => {
-    const csv = `Repertório 2027,,,
-VIDEO (link do YouTube),LETRA,Autores,titulo
-,Linha,Fulano e Sicrano,Canção`;
-    expect(parseSongs(csv)).toEqual([
-      expect.objectContaining({
-        title: "Canção",
-        author: "Fulano e Sicrano",
-        stanzas: [{ lines: ["Linha"] }],
-      }),
-    ]);
+    const csv = `Louvor 2027,,,
+Autores,titulo,DATA do culto
+Fulano e Sicrano,Canção,03/01/2027`;
+    expect(parseWorship(csv)).toMatchObject({
+      songs: [{ title: "Canção", author: "Fulano e Sicrano" }],
+      schedule: [{ date: "2027-01-03" }],
+    });
   });
 
-  it("dá endereços diferentes a títulos repetidos", () => {
-    const csv = `Título,Letra\nSanto,a\nSanto 2,b\nSanto,c\n!!!,d`;
-    expect(parseSongs(csv).map(({ id }) => id)).toEqual([
-      "santo",
-      "santo-2",
-      "santo-3",
-      "cancao",
-    ]);
+  it("deixa só no repertório a canção sem data válida", () => {
+    const csv = `Data,Título
+31/02/2027,A
+03/01,B
+10/13/2027,C
+,D
+10/01/2027,`;
+    const { songs, schedule } = parseWorship(csv);
+    expect(songs.map(({ title }) => title)).toEqual(["A", "B", "C", "D"]);
+    expect(schedule).toEqual([]);
   });
 
   it("só aceita vídeo do YouTube", () => {
@@ -80,8 +129,8 @@ VIDEO (link do YouTube),LETRA,Autores,titulo
       "https://youtube.com.golpe.com/abc",
       "javascript:alert(1)//https://youtu.be/abc",
     ];
-    const csv = `Título,Letra,Vídeo\n${videos.map((url) => `X,y,${url}`).join("\n")}`;
-    expect(parseSongs(csv).map(({ videoUrl }) => videoUrl)).toEqual([
+    const csv = `Data,Título,Vídeo\n${videos.map((url, n) => `,X${n},${url}`).join("\n")}`;
+    expect(parseWorship(csv).songs.map(({ videoUrl }) => videoUrl)).toEqual([
       videos[0],
       undefined,
       undefined,
@@ -90,7 +139,9 @@ VIDEO (link do YouTube),LETRA,Autores,titulo
   });
 
   it("avisa quando falta uma coluna", () => {
-    expect(() => parseSongs("Nome,Letra\nX,y")).toThrow("Faltam colunas");
+    expect(() => parseWorship("Data,Nome\n03/01/2027,y")).toThrow(
+      "Faltam colunas",
+    );
   });
 });
 
@@ -120,23 +171,6 @@ describe("parseLyrics", () => {
   });
 });
 
-describe("parseSchedule", () => {
-  const songs = parseSongs("Título,Letra\nEle é Fiel,a");
-
-  it("liga a data à canção, sem ligar para acento e maiúscula", () => {
-    const csv = "Data,Canção\n3/1/2027,ele e fiel\n06/01/2027,Ainda sem letra";
-    expect(parseSchedule(csv, songs)).toEqual([
-      { date: "2027-01-03", title: "Ele é Fiel", songId: "ele-e-fiel" },
-      { date: "2027-01-06", title: "Ainda sem letra", songId: undefined },
-    ]);
-  });
-
-  it("ignora data que não existe e linha incompleta", () => {
-    const csv = "Data,Canção\n31/02/2027,X\n03/01,X\n10/13/2027,X\n10/01/2027,";
-    expect(parseSchedule(csv, songs)).toEqual([]);
-  });
-});
-
 describe("upcomingSongs", () => {
   const sunday: WeeklyService = {
     id: "domingo",
@@ -148,9 +182,9 @@ describe("upcomingSongs", () => {
     livestream: true,
   };
   const schedule = [
-    { date: "2027-01-10", title: "Segunda" },
-    { date: "2027-01-03", title: "Primeira" },
-    { date: "2027-01-05", title: "Sem culto na agenda" },
+    { date: "2027-01-10", title: "Segunda", songId: "x" },
+    { date: "2027-01-03", title: "Primeira", songId: "x" },
+    { date: "2027-01-05", title: "Sem culto na agenda", songId: "x" },
   ];
   const at = (time: string, special: SpecialEvent[] = []) =>
     upcomingSongs({
@@ -193,23 +227,22 @@ describe("upcomingSongs", () => {
 });
 
 describe("readWorship", () => {
-  const sheet = { id: "abc", songsTab: "0", scheduleTab: "7" };
+  const sheet = { id: "abc", tab: "7" };
   const reply = (body: string, type: string, status = 200) =>
     new Response(body, { status, headers: { "content-type": type } });
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("lê cada aba pelo número dela", async () => {
-    vi.stubGlobal("fetch", async (url: string) =>
-      reply(
-        url.endsWith("gid=0")
-          ? "Título,Letra\nEle é Fiel,Linha"
-          : "Data,Canção\n03/01/2027,Ele é Fiel",
-        "text/csv; charset=utf-8",
-      ),
+  it("lê a aba pelo número dela", async () => {
+    const google = vi.fn(async () =>
+      reply("Data,Título\n03/01/2027,Ele é Fiel", "text/csv; charset=utf-8"),
     );
+    vi.stubGlobal("fetch", google);
     const { songs, schedule } = await readWorship(sheet);
-    expect(songs).toHaveLength(1);
+    expect(google).toHaveBeenCalledWith(
+      expect.stringMatching(/\/abc\/.*gid=7$/),
+      expect.anything(),
+    );
     expect(schedule[0].songId).toBe(songs[0].id);
   });
 

@@ -108,16 +108,12 @@ async function Upcoming({ songs, schedule }: Worship) {
                 <span className="shrink-0 text-silver-600 first-letter:uppercase sm:w-72">
                   {formatDateKey(date, true)}
                 </span>
-                {songId ? (
-                  <Link
-                    href={`/louvor/${songId}`}
-                    className="font-semibold text-blue-600 underline-offset-4 hover:underline"
-                  >
-                    {title}
-                  </Link>
-                ) : (
-                  <span className="font-semibold">{title}</span>
-                )}
+                <Link
+                  href={`/louvor/${songId}`}
+                  className="font-semibold text-blue-600 underline-offset-4 hover:underline"
+                >
+                  {title}
+                </Link>
               </li>
             ))}
           </ul>

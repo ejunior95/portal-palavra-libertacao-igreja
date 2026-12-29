@@ -4,7 +4,6 @@ import { slugify } from "./slug.ts";
 import type {
   Occurrence,
   ScheduledSong,
-  Song,
   Stanza,
   Worship,
   WorshipSheet,
@@ -12,75 +11,90 @@ import type {
 
 const DAY = 24 * 60 * 60_000;
 
-/** Lê as duas abas da planilha. Dá erro quando ela está fechada ou fora do ar. */
+/** Lê a planilha. Dá erro quando ela está fechada ou fora do ar. */
 export async function readWorship(
-  sheet: WorshipSheet,
+  { id, tab }: WorshipSheet,
   signal?: AbortSignal,
 ): Promise<Worship> {
-  const readTab = async (tab: string) => {
-    const response = await fetch(sheetCsvUrl(sheet.id, tab), { signal });
-    // Planilha fechada não dá erro: vem a página de entrada do Google.
-    const type = response.headers.get("content-type") ?? "";
-    if (!response.ok || !type.startsWith("text/csv")) {
-      throw new Error(
-        `Não deu para ler a aba ${tab} da planilha de louvor (${response.status}). Ela está aberta para quem tem o link?`,
-      );
-    }
-    return response.text();
-  };
-
-  const [songsCsv, scheduleCsv] = await Promise.all([
-    readTab(sheet.songsTab),
-    readTab(sheet.scheduleTab),
-  ]);
-  const songs = parseSongs(songsCsv);
-  return { songs, schedule: parseSchedule(scheduleCsv, songs) };
+  const response = await fetch(sheetCsvUrl(id, tab), { signal });
+  // Planilha fechada não dá erro: vem a página de entrada do Google.
+  const type = response.headers.get("content-type") ?? "";
+  if (!response.ok || !type.startsWith("text/csv")) {
+    throw new Error(
+      `Não deu para ler a planilha de louvor (${response.status}). Ela está aberta para quem tem o link?`,
+    );
+  }
+  return parseWorship(await response.text());
 }
 
-/** Aba "Canções": Título, Autor, Letra e Vídeo. */
-export function parseSongs(csv: string): Song[] {
-  const songs: {
-    title: string;
-    author: string;
-    lyrics: string;
-    video: string;
-  }[] = [];
-  for (const row of readTable(csv, ["titulo", "letra"], ["autor", "video"])) {
+/**
+ * Colunas Data, Título, Autor, Letra e Vídeo, com uma linha por culto. Sem data
+ * válida, a canção entra só no repertório.
+ */
+export function parseWorship(csv: string): Worship {
+  const rows: SheetRow[] = [];
+  let above: SheetRow | undefined;
+  for (const row of readTable(
+    csv,
+    ["data", "titulo"],
+    ["autor", "letra", "video"],
+  )) {
     if (row.titulo) {
-      songs.push({
-        title: row.titulo,
-        author: row.autor,
-        lyrics: row.letra,
-        video: row.video,
-      });
-    } else if (songs.length > 0) {
+      above = row;
+      rows.push(row);
+    } else if (row.data) {
+      // Culto ainda sem canção.
+      above = undefined;
+    } else if (above) {
       // Letra colada fora do modo de edição se espalha, uma linha por célula. Sem
-      // título, a linha continua a canção de cima.
-      songs[songs.length - 1].lyrics += `\n${row.letra}`;
+      // data nem título, a linha continua a canção de cima.
+      above.letra += `\n${row.letra}`;
     }
   }
 
+  const songs: SheetRow[] = [];
+  const dates: { date: string; song: SheetRow }[] = [];
+  for (const row of rows) {
+    // A mesma canção volta em outros cultos, e basta preencher tudo uma vez.
+    let song = songs.find((known) => isSameSong(known, row));
+    if (song) {
+      song.autor ||= row.autor;
+      song.video ||= row.video;
+      if (!song.letra.trim()) song.letra = row.letra;
+    } else {
+      song = row;
+      songs.push(song);
+    }
+    const date = parseDate(row.data);
+    if (date) dates.push({ date, song });
+  }
+
   const taken = new Set<string>();
-  return songs.map(({ title, author, lyrics, video }) => ({
-    id: uniqueId(title, taken),
-    title,
-    author: author || undefined,
-    stanzas: parseLyrics(lyrics),
-    videoUrl: YOUTUBE.test(video) ? video : undefined,
-  }));
+  const ids = new Map(
+    songs.map((song) => [song, uniqueId(song.titulo, taken)]),
+  );
+  return {
+    songs: songs.map((song) => ({
+      id: ids.get(song)!,
+      title: song.titulo,
+      author: song.autor || undefined,
+      stanzas: parseLyrics(song.letra),
+      videoUrl: YOUTUBE.test(song.video) ? song.video : undefined,
+    })),
+    schedule: dates.map(({ date, song }) => ({
+      date,
+      title: song.titulo,
+      songId: ids.get(song)!,
+    })),
+  };
 }
 
-/** Aba "Cultos": Data e Canção. Linha sem data válida ou sem canção é ignorada. */
-export function parseSchedule(csv: string, songs: Song[]): ScheduledSong[] {
-  return readTable(csv, ["data", "cancao"]).flatMap((row) => {
-    const date = parseDate(row.data);
-    if (!date || !row.cancao) return [];
-    const song = songs.find(
-      ({ title }) => slugify(title) === slugify(row.cancao),
-    );
-    return [{ date, title: song?.title ?? row.cancao, songId: song?.id }];
-  });
-}
+type SheetRow = Record<"data" | "titulo" | "autor" | "letra" | "video", string>;
+
+/** Títulos iguais de autores diferentes são canções diferentes. */
+const isSameSong = (a: SheetRow, b: SheetRow) =>
+  slugify(a.titulo) === slugify(b.titulo) &&
+  (!a.autor || !b.autor || slugify(a.autor) === slugify(b.autor));
 
 /** Separa as estrofes nas linhas em branco e nos rótulos, como "Refrão". */
 export function parseLyrics(text: string): Stanza[] {
