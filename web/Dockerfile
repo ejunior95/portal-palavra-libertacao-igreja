@@ -15,7 +15,10 @@ COPY --chown=node:node web web
 CMD ["npm", "run", "dev", "-w", "web"]
 
 FROM dev AS prod
-# O Next grava este endereço nas páginas durante o build.
+# O Next grava estes endereços durante o build. O do back também vale depois, nas
+# páginas que nascem na primeira visita.
 ARG NEXT_PUBLIC_SITE_URL
+ARG BACK_URL
+ENV BACK_URL=$BACK_URL
 RUN npm run build -w web
 CMD ["npm", "run", "start", "-w", "web"]

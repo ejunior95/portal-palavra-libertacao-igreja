@@ -1,4 +1,4 @@
-import type { NewsItem } from "../types";
+import type { NewsItem } from "../types.ts";
 
 /**
  * Matérias reais do Guiame, usadas só em desenvolvimento para montar o layout.

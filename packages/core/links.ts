@@ -37,3 +37,10 @@ export const instagramEmbedUrl = (handle: string) =>
 
 export const facebookUrl = (handle: string) =>
   `https://www.facebook.com/${handle}`;
+
+/**
+ * Uma aba de planilha do Google, em CSV. Não use o nome da aba no lugar do
+ * número: quando ela não existe, o Google devolve a primeira sem avisar.
+ */
+export const sheetCsvUrl = (id: string, tab: string) =>
+  `https://docs.google.com/spreadsheets/d/${id}/export?${query({ format: "csv", gid: tab })}`;

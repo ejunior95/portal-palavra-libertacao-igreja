@@ -5,6 +5,7 @@ import { NewsSection } from "@/components/sections/News";
 import { PrayerSection } from "@/components/sections/Prayer";
 import { UpcomingAgenda } from "@/components/sections/UpcomingAgenda";
 import { VisitSection } from "@/components/sections/Visit";
+import { WorshipSection } from "@/components/sections/Worship";
 import { schemaHours } from "@cepl/core/agenda";
 import { weeklyServices } from "@cepl/core/content/agenda";
 import { church } from "@cepl/core/content/church";
@@ -48,6 +49,7 @@ export default function Home() {
       {/* Fundos alternados, mesmo quando uma das seções não aparece. */}
       <div className="*:even:bg-silver-50">
         <UpcomingAgenda />
+        <WorshipSection />
         <InstagramFeed />
         <NewsSection />
         <PrayerSection />

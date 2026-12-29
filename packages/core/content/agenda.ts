@@ -1,4 +1,4 @@
-import type { SpecialEvent, WeeklyService } from "../types";
+import type { SpecialEvent, WeeklyService } from "../types.ts";
 
 // EXEMPLO: confirme dias, horários e quais cultos são transmitidos.
 export const weeklyServices: WeeklyService[] = [

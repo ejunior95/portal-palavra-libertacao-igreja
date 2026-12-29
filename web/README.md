@@ -18,17 +18,21 @@ Os comandos rodam na raiz do repositório. O que precisa estar instalado está n
 
 ## Páginas
 
-| Endereço    | O que mostra                                                         |
-| ----------- | -------------------------------------------------------------------- |
-| `/`         | Abertura, Palavra do Dia, agenda, Instagram, notícias, oração e mapa |
-| `/agenda`   | Cultos da semana e eventos especiais                                 |
-| `/ao-vivo`  | Próximas transmissões e canal do YouTube                             |
-| `/palavra`  | Passagem de hoje e dos 7 dias anteriores                             |
-| `/noticias` | Notícias do mundo gospel                                             |
-| `/oracao`   | Pedido de oração, enviado pelo WhatsApp ou e-mail de quem pede       |
-| `/sobre`    | Quem somos                                                           |
-| `/contato`  | Telefones, e-mail, mensagem e endereço                               |
-| `/mais`     | Atalhos da aba "Mais", no celular                                    |
+| Endereço           | O que mostra                                                                 |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `/`                | Abertura, Palavra do Dia, agenda, louvor, Instagram, notícias, oração e mapa |
+| `/agenda`          | Cultos da semana e eventos especiais                                         |
+| `/ao-vivo`         | Próximas transmissões e canal do YouTube                                     |
+| `/palavra`         | Passagem de hoje e dos 7 dias anteriores                                     |
+| `/biblia`          | Escolha de livro, capítulo e versículo                                       |
+| `/biblia/joao/3`   | Um capítulo. Com `#v16` no fim, abre naquele versículo                       |
+| `/louvor`          | Canção do próximo culto, próximas datas e repertório                         |
+| `/louvor/<canção>` | Letra de uma canção e modo Cantar, em tela cheia                             |
+| `/noticias`        | Notícias do mundo gospel                                                     |
+| `/oracao`          | Pedido de oração, enviado pelo WhatsApp ou e-mail de quem pede               |
+| `/sobre`           | Quem somos                                                                   |
+| `/contato`         | Telefones, e-mail, mensagem e endereço                                       |
+| `/mais`            | Atalhos da aba "Mais", no celular                                            |
 
 Por enquanto, o aviso "Ao vivo" não acende sozinho e as notícias só aparecem em
 desenvolvimento. As duas integrações estão nas
@@ -45,10 +49,55 @@ os mesmos dados. Não é preciso mexer nas telas.
 | Cultos da semana e eventos com data                                       | `agenda.ts`        |
 | Fotos e vídeos da abertura                                                | `hero.ts`          |
 | Passagens da Palavra do Dia                                               | `daily-words.json` |
+| Endereço da planilha de louvor                                            | `worship.ts`       |
 
 - Eventos que já passaram somem sozinhos.
 - Rede social sem perfil (`null`) fica escondida no site.
-- Passagens novas precisam ser copiadas da Bíblia Livre, por causa da licença.
+- Para incluir uma passagem na Palavra do Dia, escreva só a referência, com o texto
+  vazio (`"text": ""`), e rode `node packages/core/scripts/import-bible.ts`. Ele busca
+  o texto na Bíblia Livre.
+
+## Planilha de louvor
+
+As canções do Cante com Expressão de Louvor ficam numa planilha do Google. Quem cuida do
+louvor edita por lá, e o site mostra a mudança em cerca de 5 minutos, sem publicar nada.
+
+### Como montar
+
+1. Crie uma planilha com duas abas. A primeira linha de cada uma tem os nomes das
+   colunas:
+
+   | Aba     | Colunas                      |
+   | ------- | ---------------------------- |
+   | Canções | Título, Autor, Letra e Vídeo |
+   | Cultos  | Data (dd/mm/aaaa) e Canção   |
+
+2. Na aba Cultos, para evitar erro de digitação: selecione a coluna Data e use
+   **Formatar → Número → Data**. Na coluna Canção, use **Dados → Validação de dados →
+   Menu suspenso (de um intervalo)** e escolha a coluna Título da outra aba.
+3. Em **Compartilhar**, mude o acesso geral para **Qualquer pessoa com o link** e
+   **Leitor**. Quem tem o link lê tudo: não ponha telefone nem outro dado pessoal.
+4. Copie do endereço da planilha o código entre `/d/` e `/edit` e, em cada aba, o
+   número depois de `gid=`. Ponha os três em `packages/core/content/worship.ts`:
+
+   ```ts
+   export const worshipSheet: WorshipSheet | null = {
+     id: "código da planilha",
+     songsTab: "número da aba Canções",
+     scheduleTab: "número da aba Cultos",
+   };
+   ```
+
+### Como preencher
+
+- **Letra:** a linha em branco separa as estrofes. "Refrão", "Ponte" e "Verso 2",
+  sozinhos numa linha, viram título. Só "Refrão", sem letra embaixo, repete o refrão.
+- Colar a letra pode espalhar as linhas por várias células, uma embaixo da outra. Pode
+  deixar assim: linha sem título continua a canção de cima.
+- **Vídeo:** só link do YouTube, e pode ficar vazio.
+- **Cultos:** uma linha por data. O título precisa ser igual ao da aba Canções, mas
+  acento e maiúscula não importam. O horário vem da agenda do site.
+- Confirme com o autor ou a editora se a letra pode ser publicada.
 
 ## Fotos e vídeos da abertura
 
@@ -93,12 +142,14 @@ As duas de simulação também valem antes de `npm run docker`.
 
 | Variável                               | Para quê                                                                        |
 | -------------------------------------- | ------------------------------------------------------------------------------- |
+| `BACK_URL`                             | Endereço do back. Na máquina já vale `http://localhost:3001`                    |
 | `NEXT_PUBLIC_SITE_URL`                 | Endereço público do site, usado nos links compartilhados. Na Vercel sai sozinho |
 | `LIVE_MOCK=1`                          | Simula um culto ao vivo                                                         |
 | `MOCK_NOW="2026-12-31T23:30:00-03:00"` | Simula uma data, para conferir agenda e Palavra do Dia                          |
 
 `LIVE_MOCK` e `MOCK_NOW` também funcionam em produção: não as defina no site
-publicado. `NEXT_PUBLIC_SITE_URL` e `LIVE_MOCK` são lidas na hora do `build`.
+publicado. `BACK_URL`, `NEXT_PUBLIC_SITE_URL` e `LIVE_MOCK` são lidas na hora do
+`build`.
 
 ## Antes de publicar
 
@@ -108,6 +159,8 @@ publicado. `NEXT_PUBLIC_SITE_URL` e `LIVE_MOCK` são lidas na hora do `build`.
 - [ ] Confirmar a autorização de quem aparece nas fotos e nos vídeos
 - [x] Deixar os vídeos de `web/public/hero/` abaixo de 3 MB
 - [ ] Pedir à liderança que revise as passagens da Palavra do Dia
+- [ ] Pedir à liderança que leia algumas explicações da IA, em `/biblia`
+- [ ] Preencher a planilha de louvor e o endereço dela em `worship.ts`
 - [ ] Definir `NEXT_PUBLIC_SITE_URL`, se a hospedagem não for a Vercel
 
 ## Como o código está dividido
@@ -115,7 +168,7 @@ publicado. `NEXT_PUBLIC_SITE_URL` e `LIVE_MOCK` são lidas na hora do `build`.
 ```
 app/           páginas
 components/    peças da interface
-lib/           o que roda no servidor: hora atual, live e notícias
+lib/           o que roda no servidor: hora atual, live, notícias e louvor
 public/        imagens e vídeos publicados
 docs/brand/    imagens de referência do logo
 ```

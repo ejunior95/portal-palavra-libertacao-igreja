@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { emailUrl, whatsappUrl } from "./links";
-import { PRAYER_MAX_LENGTH, prayerError, prayerMessage } from "./prayer";
+import { emailUrl, whatsappUrl } from "./links.ts";
+import { PRAYER_MAX_LENGTH, prayerError, prayerMessage } from "./prayer.ts";
 
 const base = { name: "", contact: "", confidential: false };
 

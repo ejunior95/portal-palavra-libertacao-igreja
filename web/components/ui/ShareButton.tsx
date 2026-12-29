@@ -2,10 +2,19 @@
 
 import { Check, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { ButtonTone } from "@cepl/core/variants";
 import { Button } from "./Button";
 
 /** Abre o compartilhamento do aparelho; onde ele não existe, copia o texto. */
-export function ShareButton({ text, path }: { text: string; path: string }) {
+export function ShareButton({
+  text,
+  path,
+  tone,
+}: {
+  text: string;
+  path: string;
+  tone?: ButtonTone;
+}) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -30,7 +39,7 @@ export function ShareButton({ text, path }: { text: string; path: string }) {
 
   const Icon = copied ? Check : Share2;
   return (
-    <Button onClick={share}>
+    <Button tone={tone} onClick={share}>
       <Icon aria-hidden className="size-5" />
       <span aria-live="polite">
         {copied ? "Texto copiado" : "Compartilhar"}

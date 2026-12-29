@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dailyWords } from "./content/daily-words";
-import { formatDateKey, previousWords, wordForDate } from "./daily-word";
+import { dailyWords } from "./content/daily-words.ts";
+import { formatDateKey, previousWords, wordForDate } from "./daily-word.ts";
 
 describe("Palavra do Dia", () => {
   it("muda todo dia e não repete dentro do ciclo", () => {

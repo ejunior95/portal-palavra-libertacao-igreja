@@ -1,4 +1,9 @@
-import type { Occurrence, SpecialEvent, Weekday, WeeklyService } from "./types";
+import type {
+  Occurrence,
+  SpecialEvent,
+  Weekday,
+  WeeklyService,
+} from "./types.ts";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -74,7 +79,7 @@ function parseTime(time: string) {
   return { hour, minute };
 }
 
-type AgendaInput = {
+export type AgendaInput = {
   weekly: WeeklyService[];
   special: SpecialEvent[];
   now: Date;

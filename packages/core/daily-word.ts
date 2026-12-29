@@ -1,5 +1,5 @@
-import { daysBetween } from "./agenda";
-import type { DailyWord } from "./types";
+import { daysBetween } from "./agenda.ts";
+import type { DailyWord } from "./types.ts";
 
 const FIRST_DAY = "2027-01-01";
 

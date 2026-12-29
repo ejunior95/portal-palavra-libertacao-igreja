@@ -1,6 +1,6 @@
-import type { SocialNetwork } from "./brand";
-import { church } from "./content/church";
-import { facebookUrl, instagramUrl, whatsappUrl, youtubeUrl } from "./links";
+import type { SocialNetwork } from "./brand.ts";
+import { church } from "./content/church.ts";
+import { facebookUrl, instagramUrl, whatsappUrl, youtubeUrl } from "./links.ts";
 
 export type SocialLink = { network: SocialNetwork; label: string; url: string };
 

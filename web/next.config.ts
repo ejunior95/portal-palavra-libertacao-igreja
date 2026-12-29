@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { backUrl } from "./lib/back";
 
 const nextConfig: NextConfig = {
   // Páginas estáticas, com só o que depende da data calculado na visita.
@@ -13,7 +14,20 @@ const nextConfig: NextConfig = {
   },
 
   async redirects() {
-    return [{ source: "/cultos", destination: "/agenda", permanent: true }];
+    return [
+      { source: "/cultos", destination: "/agenda", permanent: true },
+      {
+        source: "/biblia/:livro",
+        destination: "/biblia/:livro/1",
+        permanent: false,
+      },
+    ];
+  },
+
+  // O back atende no mesmo endereço do site, sem precisar liberar outra origem.
+  async rewrites() {
+    if (!backUrl) return [];
+    return [{ source: "/api/:path*", destination: `${backUrl}/:path*` }];
   },
 };
 

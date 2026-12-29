@@ -15,6 +15,7 @@ services:
     init: true
     ports: ["3000:3000"]
     environment:
+      BACK_URL: http://back:3001
       # Simulam a transmissão e a data. Ver web/README.md.
       LIVE_MOCK: ${LIVE_MOCK:-}
       MOCK_NOW: ${MOCK_NOW:-}
@@ -31,9 +32,12 @@ services:
       target: dev
     init: true
     ports: ["3001:3001"]
+    # Chave da IA. Sem o arquivo, só as explicações ficam de fora.
+    env_file: [{ path: back/.env, required: false }]
     develop:
       watch:
         - { action: sync, path: ./back, target: /app/back }
+        - { action: sync, path: ./packages/core, target: /app/packages/core }
         - { action: rebuild, path: ./package-lock.json }
 
   mobile:
