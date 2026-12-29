@@ -16,7 +16,7 @@ export function Rail({
       aria-label={label}
       // Sem isto, quem usa teclado não consegue rolar uma lista sem links.
       tabIndex={0}
-      className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 *:w-[78%] *:max-w-72 *:shrink-0 *:snap-start md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:overflow-visible lg:px-0 lg:*:w-auto lg:*:max-w-none"
+      className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 *:w-[78%] *:max-w-72 *:shrink-0 *:snap-start md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:overflow-visible lg:px-0 lg:*:w-auto lg:*:max-w-none desktop:*:deal"
     >
       {children}
     </ul>

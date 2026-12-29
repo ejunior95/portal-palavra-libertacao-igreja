@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@cepl/core/theme.css";
+@import "./motion.css";
 
 /* O Tailwind só procura classes dentro de web/. Sem esta linha, as que existem
    apenas em @cepl/core/variants somem do site sem dar erro. */
@@ -16,6 +17,10 @@
 
 /* Celular deitado: sobra pouca altura, então tudo fica mais compacto. */
 @custom-variant short (@media (orientation: landscape) and (height < 30rem));
+
+/* Computador e tablet grande deitado, a partir da largura em que o menu do topo
+   aparece. use-scene.ts repete esta condição: mude nos dois. */
+@custom-variant desktop (@media (width >= 64rem) and (orientation: landscape) and (height >= 30rem));
 
 @theme {
   --animate-slow-zoom: slow-zoom 16s ease-out both;

@@ -58,6 +58,8 @@ prontas em `web/public/hero/`. Depois cadastre cada uma em
 
 - Use mídia em pé, sem texto escrito na imagem. No celular, o nome da igreja
   cobre a metade de baixo: escolha cenas com o assunto na metade de cima.
+- No computador, a mídia aparece inteira. Se ela não for 9 / 16, o formato dos
+  Reels, informe em `ratio` a largura dividida pela altura, como `ratio: 3 / 4`.
 - De 4 a 6 itens é o ideal.
 - Só publique imagens de quem autorizou, principalmente crianças.
 
@@ -67,8 +69,8 @@ Fotos podem ir como estão. Vídeos precisam ser curtos, leves e sem som. Com o
 ```bash
 mkdir -p public/hero
 
-# Vídeo: 12 segundos, 720 px de largura, sem áudio
-ffmpeg -i media/hero/louvor.mp4 -t 12 -an -vf "scale=720:-2,fps=30" \
+# Vídeo: 15 segundos a partir de 4,5 s, 720 px de largura, sem áudio
+ffmpeg -ss 4.5 -i media/hero/louvor.mp4 -t 15 -an -vf "scale=720:-2,fps=30" \
   -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -movflags +faststart \
   public/hero/louvor.mp4
 
@@ -76,7 +78,12 @@ ffmpeg -i media/hero/louvor.mp4 -t 12 -an -vf "scale=720:-2,fps=30" \
 ffmpeg -i public/hero/louvor.mp4 -frames:v 1 -q:v 3 public/hero/louvor.jpg
 ```
 
-Tente ficar abaixo de 3 MB por vídeo. Se passar, aumente o `-crf` para 30.
+Tente ficar abaixo de 3 MB por vídeo. Se passar, aumente o `-crf` para 30. O
+carrossel mostra no máximo 15 segundos de cada um. Comece (`-ss`) num quadro bonito,
+porque ele vira a capa.
+
+Trocou uma imagem sem mudar o nome e a antiga continua aparecendo? O Next guarda uma
+cópia por algumas horas: apague a pasta `web/.next` e rode de novo.
 
 ## Variáveis de ambiente
 
@@ -99,7 +106,7 @@ publicado. `NEXT_PUBLIC_SITE_URL` e `LIVE_MOCK` são lidas na hora do `build`.
       `packages/core/content/`: endereço, telefones, horários e quais cultos são
       transmitidos
 - [ ] Confirmar a autorização de quem aparece nas fotos e nos vídeos
-- [ ] Deixar os vídeos de `web/public/hero/` abaixo de 3 MB
+- [x] Deixar os vídeos de `web/public/hero/` abaixo de 3 MB
 - [ ] Pedir à liderança que revise as passagens da Palavra do Dia
 - [ ] Definir `NEXT_PUBLIC_SITE_URL`, se a hospedagem não for a Vercel
 
