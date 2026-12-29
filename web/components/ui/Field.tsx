@@ -30,7 +30,11 @@ export function Field({ label, multiline, error, ...props }: FieldProps) {
         {label}
       </label>
       {multiline ? (
-        <textarea rows={5} {...control} />
+        <textarea
+          rows={5}
+          {...control}
+          className={`grow ${control.className}`}
+        />
       ) : (
         <input type="text" {...control} />
       )}

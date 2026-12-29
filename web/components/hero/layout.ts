@@ -3,7 +3,8 @@
  *
  * Ocupa a tela inteira, descontando a faixa "Ao vivo" e a barra de abas. O que
  * decide o desenho é a orientação da tela, não a largura: em pé, a mídia ocupa
- * tudo e o texto fica sobre ela; deitada, a mídia ganha um painel ao lado.
+ * tudo e o texto fica sobre ela; deitada, a mídia ganha um painel ao lado. No
+ * computador, o painel do carrossel vira um palco com três mídias inteiras.
  */
 export const heroSection =
   "@container relative isolate overflow-hidden bg-navy-950 text-white [--hero-h:max(calc(100svh-var(--live-h)-var(--tabbar-h)-env(safe-area-inset-bottom)),26rem)] short:[--hero-h:max(calc(100svh-var(--live-h)-var(--tabbar-h)-env(safe-area-inset-bottom)),17rem)]";

@@ -44,6 +44,11 @@ type SlideBase = {
   alt: string;
   /** Ponto que nunca pode ser cortado, ex.: "50% 30%". Padrão: centro. */
   focal?: string;
+  /**
+   * Largura dividida pela altura, ex.: 3 / 4. Padrão: 9 / 16, o formato dos
+   * Reels. No computador a moldura segue este valor, e nada é cortado.
+   */
+  ratio?: number;
   caption?: string;
 };
 

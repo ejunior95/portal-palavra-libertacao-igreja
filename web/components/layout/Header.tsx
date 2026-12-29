@@ -26,7 +26,8 @@ export function Header() {
   return (
     <header
       data-surface="navy"
-      className={`sticky top-0 z-40 h-(--header-h) text-white transition-colors duration-300 ${
+      // Com nome próprio, fica parado enquanto a página muda (motion.css).
+      className={`sticky top-0 z-40 h-(--header-h) text-white transition-colors duration-300 desktop:[view-transition-name:header] ${
         scrolled ? "bg-navy-950" : ""
       }`}
     >
@@ -44,7 +45,7 @@ export function Header() {
                   aria-current={
                     isActivePath(pathname, item.path) ? "page" : undefined
                   }
-                  className="flex min-h-12 items-center gap-2 px-2.5 font-medium underline-offset-8 hover:text-gold-300 aria-[current=page]:text-gold-300 aria-[current=page]:underline"
+                  className="flex min-h-12 items-center gap-2 px-2 font-medium whitespace-nowrap underline-offset-8 xl:px-2.5 hover:text-gold-300 aria-[current=page]:text-gold-300 aria-[current=page]:underline"
                 >
                   {item.path === "/ao-vivo" && (
                     <LiveDot className="text-live" />

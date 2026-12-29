@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { DoveMark } from "@/components/brand/Logo";
+import { LitText } from "@/components/motion/LitText";
 import { ArrowLink } from "@/components/ui/ArrowLink";
 import { Container } from "@/components/ui/Section";
 import { ShareButton } from "@/components/ui/ShareButton";
@@ -16,28 +17,31 @@ export function DailyWord({ page = false }: { page?: boolean }) {
   return (
     <section
       data-surface="navy"
-      className={`relative isolate overflow-hidden bg-navy-900 text-white ${
+      // Com overflow-hidden, a pomba se moveria com a rolagem desta seção, que
+      // não rola, e ficaria parada.
+      className={`relative isolate overflow-clip bg-navy-900 text-white ${
         page
           ? "pt-[calc(var(--header-h)+2.5rem)] pb-16 md:pt-[calc(var(--header-h)+4rem)] md:pb-24"
           : "py-20 md:py-28"
       }`}
     >
-      <DoveMark className="absolute -right-24 -bottom-20 -z-10 w-[26rem] text-navy-800 md:-right-10 md:-bottom-32 md:w-[44rem]" />
+      <DoveMark className="absolute -right-24 -bottom-20 -z-10 w-[26rem] text-navy-800 md:-right-10 md:-bottom-32 md:w-[44rem] desktop:drift" />
       <Container>
         <Title className="font-display text-2xl text-gold-300 md:text-3xl">
           Palavra do dia
         </Title>
         <Suspense fallback={<div className="min-h-96" />}>
-          <Today linkToArchive={!page} />
+          <Today page={page} />
         </Suspense>
       </Container>
     </section>
   );
 }
 
-async function Today({ linkToArchive }: { linkToArchive: boolean }) {
+async function Today({ page }: { page: boolean }) {
   const today = dateKey(await getNow(), church.timeZone);
   const word = wordForDate(dailyWords, today);
+  const quote = `“${word.text}”`;
 
   return (
     <>
@@ -48,7 +52,8 @@ async function Today({ linkToArchive }: { linkToArchive: boolean }) {
         <blockquote
           className={`font-display text-pretty ${verseSize(word.text.length)}`}
         >
-          “{word.text}”
+          {/* Em /palavra ela já abre na tela: não há rolagem para acendê-la. */}
+          {page ? quote : <LitText>{quote}</LitText>}
         </blockquote>
         <figcaption className="mt-6 text-lg font-semibold text-gold-300">
           {word.reference}
@@ -56,7 +61,7 @@ async function Today({ linkToArchive }: { linkToArchive: boolean }) {
       </figure>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <ShareButton text={shareText(word)} path="/palavra" />
-        {linkToArchive && (
+        {!page && (
           <ArrowLink href="/palavra" onNavy>
             Dias anteriores
           </ArrowLink>

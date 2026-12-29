@@ -8,12 +8,16 @@ import type { HeroSlide } from "../types";
  * Prefira mídia em pé, sem texto escrito na imagem e com o assunto na metade
  * de cima: no celular, o nome da igreja cobre a metade de baixo.
  *
+ * No computador a mídia aparece inteira. Para isso, informe em `ratio` a largura
+ * dividida pela altura. Só não precisa quando é 9 / 16, o formato dos Reels.
+ *
  * Exemplo:
  *   {
  *     kind: "image",
  *     src: "/hero/louvor.jpg",
  *     alt: "Igreja cantando de mãos levantadas durante o louvor",
  *     focal: "50% 30%",
+ *     ratio: 3 / 4,
  *   },
  *   {
  *     kind: "video",
@@ -28,6 +32,7 @@ export const heroSlides: HeroSlide[] = [
     src: "/hero/especial-natal.jpg",
     alt: "Imagem de comemoração do culto especial de Natal da igreja",
     focal: "50% 30%",
+    ratio: 1152 / 1376,
   },
   {
     kind: "video",
@@ -40,6 +45,7 @@ export const heroSlides: HeroSlide[] = [
     src: "/hero/pastor-oracao.jpg",
     alt: "Pastor orando em pé durante o culto",
     focal: "50% 30%",
+    ratio: 3 / 4,
   },
   {
     kind: "video",

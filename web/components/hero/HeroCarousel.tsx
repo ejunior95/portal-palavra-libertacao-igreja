@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import Image from "next/image";
 import {
   useCallback,
@@ -15,18 +15,31 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useScene } from "@/components/motion/use-scene";
 import { useCarousel } from "@cepl/core/hooks/use-carousel";
 import type { HeroSlide } from "@cepl/core/types";
 import { heroCopy, heroSection } from "./layout";
+import { heroScene } from "./scene";
 
 const IMAGE_MS = 7_000;
 /** Vídeo mais curto que isto avança ao terminar. */
 const VIDEO_MAX_MS = 15_000;
 const SWIPE_PX = 48;
+/** Formato dos Reels. Vale para a mídia que não informa a proporção. */
+const REELS_RATIO = 9 / 16;
 
 /** Largura do painel deitado: 2:3 da altura, sem espremer o texto. */
 const panel = "min(calc(var(--hero-h)*2/3),44cqw)";
-const mediaSizes = "(orientation: landscape) 47vw, 120vw";
+/** No computador: a margem do site mais o texto. O resto da tela é o palco. */
+const copyWidth =
+  "calc(max(2rem, (100cqw - 80rem) / 2 + 2rem) + clamp(28rem, 38cqw, 40rem))";
+const mediaSizes =
+  "(width >= 64rem) and (orientation: landscape) 31vw, (orientation: landscape) 47vw, 120vw";
+
+/** Imagem que representa o item: a foto, ou a capa do vídeo. */
+const cover = (slide: HeroSlide) =>
+  slide.kind === "video" ? slide.poster : slide.src;
+const ratio = (slide: HeroSlide) => slide.ratio ?? REELS_RATIO;
 
 export function HeroCarousel({
   slides,
@@ -37,6 +50,7 @@ export function HeroCarousel({
 }) {
   const section = useRef<HTMLElement>(null);
   const count = slides.length;
+  useScene(section, heroScene);
 
   const still = useSyncExternalStore(watchMotion, prefersStill, () => null);
   const visible = useSyncExternalStore(watchTab, isTabVisible, () => false);
@@ -47,12 +61,11 @@ export function HeroCarousel({
   const wantsToPlay = choice ? choice === "play" : !still;
   const playing = wantsToPlay && still !== null && visible && onScreen;
 
-  const { index, leaving, direction, ready, next, previous, goTo } =
-    useCarousel(
-      slides.map((slide) => (slide.kind === "video" ? VIDEO_MAX_MS : IMAGE_MS)),
-      playing,
-    );
-  const upcoming = (index + 1) % count;
+  const durations = slides.map((slide) =>
+    slide.kind === "video" ? VIDEO_MAX_MS : IMAGE_MS,
+  );
+  const { index, leaving, direction, ready, turns, next, previous, goTo } =
+    useCarousel(durations, playing);
 
   // O iPhone recusa vídeo automático no modo de pouca energia: fica a capa,
   // e o botão de reproduzir funciona porque aí há um toque.
@@ -73,13 +86,11 @@ export function HeroCarousel({
       onKeyDown={onKeyDown}
       {...swipe}
     >
+      <Backdrop slides={slides} index={index} />
+
       <div
-        className={`grid min-h-(--hero-h) grid-cols-1 ${
-          count > 1
-            ? "landscape:grid-cols-[minmax(0,1fr)_var(--panel)] landscape:@5xl:grid-cols-[minmax(0,1fr)_var(--panel)_clamp(7.5rem,14cqw,16.25rem)]"
-            : "landscape:grid-cols-[minmax(0,1fr)_var(--panel)]"
-        }`}
-        style={{ "--panel": panel } as CSSProperties}
+        className="grid min-h-(--hero-h) grid-cols-1 landscape:grid-cols-[minmax(0,1fr)_var(--panel)] desktop:grid-cols-[var(--copy-w)_minmax(0,1fr)]"
+        style={{ "--panel": panel, "--copy-w": copyWidth } as CSSProperties}
       >
         <div className={heroCopy}>
           {children}
@@ -110,12 +121,19 @@ export function HeroCarousel({
                     className="group flex h-12 cursor-pointer items-center px-1"
                   >
                     <span
-                      className={`h-1 rounded-full transition-all duration-500 ${
+                      className={`h-1 overflow-hidden rounded-full transition-all duration-500 ${
                         position === index
-                          ? "w-10 bg-gold-300"
+                          ? `w-10 bg-gold-300 ${playing ? "desktop:bg-gold-300/35" : ""}`
                           : "w-5 bg-silver-300/60 group-hover:bg-white"
                       }`}
-                    />
+                    >
+                      {position === index && playing && (
+                        <span
+                          className="hidden size-full origin-left animate-fill bg-gold-300 desktop:block"
+                          style={{ animationDuration: `${durations[index]}ms` }}
+                        />
+                      )}
+                    </span>
                   </button>
                 ))}
               {slides[index].caption && (
@@ -127,99 +145,159 @@ export function HeroCarousel({
           )}
         </div>
 
+        {/* Fora do computador este contêiner não pode existir no grid: uma linha
+            a mais dividiria a altura com o texto. */}
         <div
-          aria-roledescription="carrossel"
-          aria-label="Fotos e vídeos da igreja"
-          role="group"
-          aria-live={playing ? "off" : "polite"}
-          className="absolute inset-x-0 top-0 isolate h-4/5 overflow-hidden landscape:relative landscape:h-auto"
+          data-stage
+          className="contents desktop:relative desktop:block desktop:hero-stage"
+          style={{ "--ratio": ratio(slides[index]) } as CSSProperties}
         >
-          {slides.map((slide, position) => {
-            if (!ready.has(position)) return null;
-            const active = position === index;
-            const onStage = active || position === leaving;
-            const reveal =
-              active && leaving !== null
-                ? direction === "forward"
-                  ? "animate-reveal-forward"
-                  : "animate-reveal-back"
-                : "";
-            return (
-              <div
-                key={slide.src}
-                aria-hidden={!active}
-                className={`absolute inset-0 overflow-hidden ${
-                  active ? `z-20 ${reveal}` : onStage ? "z-10" : "invisible"
-                }`}
-              >
-                <Image
-                  src={slide.kind === "video" ? slide.poster : slide.src}
-                  alt={slide.alt}
-                  fill
-                  preload={position === 0}
-                  sizes={mediaSizes}
-                  draggable={false}
-                  style={{ objectPosition: slide.focal }}
-                  className={`object-cover ${onStage ? "animate-slow-zoom" : ""} ${
-                    playing ? "" : "[animation-play-state:paused]"
-                  }`}
-                />
-                {slide.kind === "video" && onStage && (
-                  <SlideVideo
-                    src={slide.src}
-                    focal={slide.focal}
-                    running={active && playing}
-                    loop={count === 1}
-                    onEnded={next}
-                    onBlocked={pause}
-                  />
-                )}
-              </div>
-            );
-          })}
-
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-32 scrim-top landscape:h-48" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-3/4 scrim-bottom landscape:hidden" />
-        </div>
-
-        {count > 1 && (
-          <button
-            type="button"
-            onClick={next}
-            className="group relative hidden cursor-pointer overflow-hidden focus-visible:-outline-offset-8 landscape:@5xl:block"
+          <div
+            aria-roledescription="carrossel"
+            aria-label="Fotos e vídeos da igreja"
+            role="group"
+            aria-live={playing ? "off" : "polite"}
+            className="absolute inset-x-0 top-0 isolate h-4/5 overflow-hidden landscape:relative landscape:h-auto desktop:absolute desktop:inset-0 desktop:overflow-visible"
           >
-            <span className="sr-only">Próxima: {slides[upcoming].alt}</span>
-            {slides.map(
-              (slide, position) =>
-                ready.has(position) && (
+            {slides.map((slide, position) => {
+              const active = position === index;
+              const onStage = active || position === leaving;
+              const reveal =
+                active && leaving !== null
+                  ? direction === "forward"
+                    ? "animate-reveal-forward"
+                    : "animate-reveal-back"
+                  : "";
+              return (
+                <div
+                  key={slide.src}
+                  aria-hidden={!active}
+                  style={
+                    {
+                      "--turn": turns[position],
+                      "--ratio": ratio(slide),
+                    } as CSSProperties
+                  }
+                  className={`absolute inset-0 overflow-hidden desktop:visible desktop:hero-card desktop:animate-none desktop:rounded-card desktop:bg-navy-800 desktop:shadow-2xl desktop:shadow-navy-950/70 ${
+                    active ? `z-20 ${reveal}` : onStage ? "z-10" : "invisible"
+                  }`}
+                >
                   <Image
-                    key={slide.src}
-                    src={slide.kind === "video" ? slide.poster : slide.src}
-                    alt=""
+                    src={cover(slide)}
+                    alt={slide.alt}
                     fill
+                    preload={position === 0}
                     sizes={mediaSizes}
                     draggable={false}
                     style={{ objectPosition: slide.focal }}
-                    className={`object-cover transition-opacity duration-700 ${
-                      position === upcoming ? "" : "opacity-0"
-                    }`}
+                    // O computador mostra as laterais desde o começo. O celular só
+                    // baixa a imagem quando a vez dela está chegando.
+                    className={`object-cover ${ready.has(position) ? "" : "hidden desktop:block"} ${
+                      onStage ? "animate-slow-zoom" : ""
+                    } ${playing ? "" : "[animation-play-state:paused]"}`}
                   />
-                ),
-            )}
-            <span className="absolute inset-0 bg-navy-950/65 transition-colors duration-300 group-hover:bg-navy-950/40" />
-            <span className="absolute bottom-10 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full border border-white/70 text-white transition-colors group-hover:bg-white group-hover:text-navy-900">
-              <ChevronRight aria-hidden className="size-6" />
-            </span>
-          </button>
-        )}
+                  {slide.kind === "video" && onStage && (
+                    <SlideVideo
+                      src={slide.src}
+                      focal={slide.focal}
+                      active={active}
+                      running={active && playing}
+                      loop={count === 1}
+                      onEnded={next}
+                      onBlocked={pause}
+                    />
+                  )}
+                  <div className="absolute -inset-px hidden bg-navy-950 desktop:block desktop:hero-shade" />
+                </div>
+              );
+            })}
+
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-32 scrim-top landscape:h-48 desktop:hidden" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-3/4 scrim-bottom landscape:hidden" />
+          </div>
+
+          {count > 2 && (
+            <SideButton
+              side="left"
+              label={`Anterior: ${slides[(index + count - 1) % count].alt}`}
+              onClick={previous}
+            />
+          )}
+          {count > 1 && (
+            <SideButton
+              side="right"
+              label={`Próxima: ${slides[(index + 1) % count].alt}`}
+              onClick={next}
+            />
+          )}
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Luz e cores da mídia atual, desfocadas atrás de tudo. Só no computador. */
+function Backdrop({ slides, index }: { slides: HeroSlide[]; index: number }) {
+  return (
+    // A luz se concentra atrás do palco e some antes do texto e do menu: com uma
+    // foto toda branca, eles ficariam ilegíveis.
+    <div
+      aria-hidden
+      className="absolute inset-0 -z-10 hidden mask-[radial-gradient(48%_62%_at_74%_56%,black_20%,transparent)] desktop:block"
+    >
+      {slides.map((slide, position) => (
+        <Image
+          key={slide.src}
+          src={cover(slide)}
+          alt=""
+          fill
+          // Vai ficar desfocada: a menor versão basta.
+          sizes="64px"
+          className={`scale-125 object-cover blur-3xl transition-opacity duration-1000 ${
+            position === index ? "opacity-55" : "opacity-0"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Cobre a parte visível da lateral. Fica parado, em vez de girar com o cartão:
+ * assim o foco do teclado não se perde a cada troca.
+ */
+function SideButton({
+  side,
+  label,
+  onClick,
+}: {
+  side: "left" | "right";
+  label: string;
+  onClick: () => void;
+}) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group absolute top-(--middle) z-30 hidden h-[calc(var(--card-h)*0.8)] w-[calc(var(--outer)-var(--front-w)/2)] -translate-y-1/2 cursor-pointer items-center focus-visible:-outline-offset-8 desktop:flex ${
+        side === "left"
+          ? "left-[calc(50%-var(--outer))] pl-[calc(var(--outer)*0.185-1.5rem)]"
+          : "right-[calc(50%-var(--outer))] justify-end pr-[calc(var(--outer)*0.185-1.5rem)]"
+      }`}
+    >
+      <span className="sr-only">{label}</span>
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/70 bg-navy-950/40 text-white transition-colors group-hover:bg-white group-hover:text-navy-900">
+        <Icon aria-hidden className="size-6" />
+      </span>
+    </button>
   );
 }
 
 function SlideVideo({
   src,
   focal,
+  active,
   running,
   loop,
   onEnded,
@@ -227,6 +305,7 @@ function SlideVideo({
 }: {
   src: string;
   focal?: string;
+  active: boolean;
   running: boolean;
   loop: boolean;
   onEnded: () => void;
@@ -234,6 +313,9 @@ function SlideVideo({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
+  // No computador, quem sai da frente continua à vista na lateral. Ele volta para a
+  // capa enquanto gira: trocar depois, com o cartão parado, daria um salto.
+  const visibility = active ? "" : "desktop:opacity-0";
 
   // O Next guarda a página anterior montada e escondida. Sem pausar aqui, o
   // vídeo continuaria tocando depois de trocar de tela.
@@ -259,7 +341,7 @@ function SlideVideo({
       onEnded={onEnded}
       style={{ objectPosition: focal }}
       className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${
-        started ? "" : "opacity-0"
+        started ? visibility : "opacity-0"
       }`}
     />
   );

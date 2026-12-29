@@ -17,8 +17,8 @@ export default function OracaoPage() {
         cada pedido a Deus.
       </PageHeader>
       <Section tone="silver" className="pt-8 md:pt-12">
-        <div className="max-w-2xl">
-          <PrayerForm />
+        <div className="max-w-2xl lg:max-w-none">
+          <PrayerForm wide />
         </div>
       </Section>
     </>
